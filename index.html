@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -15,7 +16,9 @@
   <!-- Google Fonts: Inter & Noto Sans Malayalam -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
 
   <!-- Leaflet.js CSS & JS (Esri / CARTO tiles, with silent SVG Proximity Radar fallback) -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
@@ -49,38 +52,54 @@
       font-size: 16px;
       transition: font-size 0.15s ease;
     }
+
     html.large-text {
       font-size: 19.5px;
     }
+
     :focus-visible {
       outline: 3px solid #0F766E;
       outline-offset: 2px;
     }
+
     .leaflet-container {
       z-index: 10;
       font-family: 'Inter', 'Noto Sans Malayalam', system-ui, sans-serif;
     }
+
     .leaflet-popup-content-wrapper {
       border-radius: 0.75rem;
     }
+
     @keyframes radar-pulse {
-      0% { transform: scale(0.96); opacity: 0.7; }
-      50% { transform: scale(1.03); opacity: 0.35; }
-      100% { transform: scale(0.96); opacity: 0.7; }
+      0% {
+        transform: scale(0.96);
+        opacity: 0.7;
+      }
+
+      50% {
+        transform: scale(1.03);
+        opacity: 0.35;
+      }
+
+      100% {
+        transform: scale(0.96);
+        opacity: 0.7;
+      }
     }
+
     .radar-ring-pulse {
       transform-origin: center;
       animation: radar-pulse 3.5s ease-in-out infinite;
     }
   </style>
 </head>
+
 <body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen flex flex-col">
 
   <!-- ==================== SKIP TO MAIN CONTENT LINK (WCAG AA+) ==================== -->
-  <a
-    href="#main-content"
-    class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-slate-900 focus:text-white focus:font-bold focus:shadow-lg"
-  >
+  <a href="#main-content"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-slate-900 focus:text-white focus:font-bold focus:shadow-lg">
     Skip to main content
   </a>
 
@@ -90,26 +109,27 @@
       <!-- Brand Header + Sync Status Pill -->
       <div class="flex items-center justify-between w-full lg:w-auto gap-3 flex-wrap">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-brand-700 text-white flex items-center justify-center shadow-md shadow-brand-700/20 shrink-0" aria-hidden="true">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+          <div
+            class="w-10 h-10 rounded-xl bg-brand-700 text-white flex items-center justify-center shadow-md shadow-brand-700/20 shrink-0"
+            aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor" stroke-width="2.4" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
             </svg>
           </div>
           <div>
             <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 leading-none">
-              Medi<span class="text-brand-700">Bridge</span> <span class="text-slate-600 font-semibold text-sm">• Kottayam</span>
+              Medi<span class="text-brand-700">Bridge</span> <span class="text-slate-600 font-semibold text-sm">•
+                Kottayam</span>
             </h1>
             <p class="text-xs text-slate-600 font-medium mt-0.5">Understand • Afford • Find Medicines</p>
           </div>
         </div>
 
         <!-- Sync Mode Pill (Live Firebase Sync vs Offline / Local Demo Mode) -->
-        <div
-          id="sync-status-pill"
+        <div id="sync-status-pill"
           class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300"
-          role="status"
-          aria-live="polite"
-        >
+          role="status" aria-live="polite">
           <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-600" aria-hidden="true"></span>
           <span id="sync-status-text">Offline / Local Demo Mode</span>
         </div>
@@ -118,38 +138,27 @@
       <!-- Right Controls: Large Text Toggle + Two-Tab Mode Switcher -->
       <div class="flex items-center gap-2.5 w-full lg:w-auto justify-between lg:justify-end flex-wrap">
         <!-- Large-Text Accessibility Toggle -->
-        <button
-          id="large-text-toggle"
-          type="button"
-          onclick="toggleLargeText()"
-          aria-pressed="false"
+        <button id="large-text-toggle" type="button" onclick="toggleLargeText()" aria-pressed="false"
           aria-label="Toggle large text mode"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-800 hover:bg-slate-200 border border-slate-300 transition cursor-pointer"
-        >
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-800 hover:bg-slate-200 border border-slate-300 transition cursor-pointer">
           <span aria-hidden="true" class="text-sm font-extrabold">A+</span>
           <span>Large Text</span>
         </button>
 
         <!-- Two-Tab Mode Switcher -->
-        <nav class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-300 flex-1 sm:flex-none" aria-label="Primary View Switcher">
-          <button
-            id="tab-patient"
-            type="button"
-            onclick="switchTab('patient')"
-            aria-current="page"
-            class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-bold transition-all duration-200 bg-brand-700 text-white shadow-sm cursor-pointer"
-          >
+        <nav class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-300 flex-1 sm:flex-none"
+          aria-label="Primary View Switcher">
+          <button id="tab-patient" type="button" onclick="switchTab('patient')" aria-current="page"
+            class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-bold transition-all duration-200 bg-brand-700 text-white shadow-sm cursor-pointer">
             Patient View
           </button>
-          <button
-            id="tab-pharmacy"
-            type="button"
-            onclick="switchTab('pharmacy')"
-            class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-bold transition-all duration-200 text-slate-700 hover:text-slate-900 cursor-pointer flex items-center justify-center gap-1.5"
-          >
+          <button id="tab-pharmacy" type="button" onclick="switchTab('pharmacy')"
+            class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-bold transition-all duration-200 text-slate-700 hover:text-slate-900 cursor-pointer flex items-center justify-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-emerald-600" aria-hidden="true"></span>
             Pharmacy Portal
-            <span id="nav-alert-count" class="hidden ml-1 px-1.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-700 text-white" aria-label="Pending emergency alerts">0</span>
+            <span id="nav-alert-count"
+              class="hidden ml-1 px-1.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-700 text-white"
+              aria-label="Pending emergency alerts">0</span>
           </button>
         </nav>
       </div>
@@ -157,16 +166,14 @@
   </header>
 
   <!-- ==================== HIGH-CONTRAST OFFLINE BANNER (PWA) ==================== -->
-  <div
-    id="offline-banner"
-    role="status"
-    aria-live="polite"
-    class="hidden bg-amber-900 text-amber-50 border-b border-amber-950 px-4 py-2.5 text-xs sm:text-sm font-semibold"
-  >
+  <div id="offline-banner" role="status" aria-live="polite"
+    class="hidden bg-amber-900 text-amber-50 border-b border-amber-950 px-4 py-2.5 text-xs sm:text-sm font-semibold">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-amber-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-amber-300 shrink-0" fill="none" viewBox="0 0 24 24"
+          stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
         </svg>
         <span>You are offline — medicine info is cached, but pharmacy stock shown may be outdated.</span>
       </div>
@@ -181,81 +188,90 @@
     <section id="view-patient" class="space-y-6" aria-label="Patient Medicine Lookup">
 
       <!-- Hero Unified Search Section -->
-      <div class="bg-gradient-to-br from-brand-800 via-brand-700 to-teal-800 rounded-2xl p-6 sm:p-8 text-white shadow-lg shadow-brand-800/15 relative">
+      <div
+        class="bg-gradient-to-br from-brand-800 via-brand-700 to-teal-800 rounded-2xl p-6 sm:p-8 text-white shadow-lg shadow-brand-800/15 relative">
         <div class="max-w-3xl">
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white/15 text-teal-50 border border-white/25 mb-3">
+          <span
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white/15 text-teal-50 border border-white/25 mb-3">
             Healthcare &amp; Accessibility • Kottayam District, Kerala
           </span>
           <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
             Understand any medicine, compare per-unit generic prices &amp; check Kottayam pharmacy stock.
           </h2>
           <p class="text-teal-50 text-sm sm:text-base mt-2">
-            Plain-language English &amp; മലയാളം guides with audio playback, Jan Aushadhi / Karunya per-unit comparisons, and distance-sorted Kottayam pharmacies.
+            Plain-language English &amp; മലയാളം guides with audio playback, Jan Aushadhi / Karunya per-unit comparisons,
+            and distance-sorted Kottayam pharmacies.
           </p>
         </div>
 
         <!-- Unified ARIA Combobox Search Bar -->
         <div class="mt-6 relative max-w-3xl">
-          <label for="medicine-search" class="sr-only">Search medicine by brand, chemical salt, or English/Malayalam symptom</label>
+          <label for="medicine-search" class="sr-only">Search medicine by brand, chemical salt, or English/Malayalam
+            symptom</label>
           <div class="relative flex items-center">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-500 absolute left-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-500 absolute left-4 pointer-events-none"
+              fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
             </svg>
-            <input
-              id="medicine-search"
-              type="text"
-              role="combobox"
-              aria-autocomplete="list"
-              aria-expanded="false"
-              aria-controls="search-results-dropdown"
-              aria-activedescendant=""
-              autocomplete="off"
+            <input id="medicine-search" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false"
+              aria-controls="search-results-dropdown" aria-activedescendant="" autocomplete="off"
               placeholder="Search brand, salt, or symptom (e.g., BP, പനി, പ്രമേഹം, ഗ്യാസ്, അലർജി, Augmentin)..."
-              class="w-full pl-12 pr-12 py-3.5 rounded-xl bg-white text-slate-900 placeholder-slate-500 text-sm sm:text-base font-medium shadow-md focus:outline-none focus:ring-4 focus:ring-teal-200 transition"
-            />
-            <button
-              id="clear-search-btn"
-              type="button"
-              onclick="clearSearch()"
+              class="w-full pl-12 pr-12 py-3.5 rounded-xl bg-white text-slate-900 placeholder-slate-500 text-sm sm:text-base font-medium shadow-md focus:outline-none focus:ring-4 focus:ring-teal-200 transition" />
+            <button id="clear-search-btn" type="button" onclick="clearSearch()"
               class="hidden absolute right-3 p-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer"
-              aria-label="Clear medicine search"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              aria-label="Clear medicine search">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
           </div>
 
           <!-- ARIA Listbox Search Dropdown -->
-          <div
-            id="search-results-dropdown"
-            role="listbox"
-            aria-label="Matching medicines"
-            class="hidden absolute left-0 right-0 mt-2 bg-white rounded-xl shadow-xl border border-slate-300 overflow-hidden z-20 max-h-72 overflow-y-auto divide-y divide-slate-200"
-          ></div>
+          <div id="search-results-dropdown" role="listbox" aria-label="Matching medicines"
+            class="hidden absolute left-0 right-0 mt-2 bg-white rounded-xl shadow-xl border border-slate-300 overflow-hidden z-20 max-h-72 overflow-y-auto divide-y divide-slate-200">
+          </div>
         </div>
 
         <!-- Quick-Select Medicine Chips -->
         <div class="mt-4 flex flex-wrap items-center gap-2">
           <span class="text-xs font-bold text-teal-100 mr-1">Quick Select:</span>
-          <button type="button" onclick="selectMedicineById('augmentin-625')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/30 transition cursor-pointer">Augmentin 625 Duo</button>
-          <button type="button" onclick="selectMedicineById('dolo-650')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/30 transition cursor-pointer">Dolo 650</button>
-          <button type="button" onclick="selectMedicineById('glycomet-gp1')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/30 transition cursor-pointer">Glycomet-GP 1</button>
-          <button type="button" onclick="selectMedicineById('telma-40')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/30 transition cursor-pointer">Telma 40</button>
-          <button type="button" onclick="selectMedicineById('ecosprin-av-75')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/30 transition cursor-pointer">Ecosprin AV 75</button>
-          <button type="button" onclick="selectMedicineById('mixtard-30')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/30 transition cursor-pointer">Human Mixtard 30/70</button>
-          <button type="button" onclick="selectMedicineById('allegra-120')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/30 transition cursor-pointer">Allegra 120</button>
+          <button type="button" onclick="selectMedicineById('augmentin-625')"
+            class="px-3 py-1.5 rounded-full text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/30 transition cursor-pointer">Augmentin
+            625 Duo</button>
+          <button type="button" onclick="selectMedicineById('dolo-650')"
+            class="px-3 py-1.5 rounded-full text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/30 transition cursor-pointer">Dolo
+            650</button>
+          <button type="button" onclick="selectMedicineById('glycomet-gp1')"
+            class="px-3 py-1.5 rounded-full text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/30 transition cursor-pointer">Glycomet-GP
+            1</button>
+          <button type="button" onclick="selectMedicineById('telma-40')"
+            class="px-3 py-1.5 rounded-full text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/30 transition cursor-pointer">Telma
+            40</button>
+          <button type="button" onclick="selectMedicineById('ecosprin-av-75')"
+            class="px-3 py-1.5 rounded-full text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/30 transition cursor-pointer">Ecosprin
+            AV 75</button>
+          <button type="button" onclick="selectMedicineById('mixtard-30')"
+            class="px-3 py-1.5 rounded-full text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/30 transition cursor-pointer">Human
+            Mixtard 30/70</button>
+          <button type="button" onclick="selectMedicineById('allegra-120')"
+            class="px-3 py-1.5 rounded-full text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/30 transition cursor-pointer">Allegra
+            120</button>
         </div>
       </div>
 
       <!-- Selected Medicine Header Banner -->
-      <div class="bg-white rounded-2xl border border-slate-300 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div
+        class="bg-white rounded-2xl border border-slate-300 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <span id="med-category-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-brand-50 text-brand-800 border border-brand-200">
+            <span id="med-category-badge"
+              class="px-3 py-1 rounded-full text-xs font-bold bg-brand-50 text-brand-800 border border-brand-200">
               Antibiotic
             </span>
-            <span id="med-rx-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-900 border border-rose-300">
+            <span id="med-rx-badge"
+              class="px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-900 border border-rose-300">
               Rx • Prescription Only
             </span>
           </div>
@@ -263,12 +279,15 @@
             Augmentin 625 Duo
           </h3>
           <p class="text-sm text-slate-700 mt-1">
-            Chemical Salt: <span id="med-salt-subtitle" class="font-bold text-slate-900">Amoxicillin (500mg) + Clavulanic Acid (125mg)</span>
+            Chemical Salt: <span id="med-salt-subtitle" class="font-bold text-slate-900">Amoxicillin (500mg) +
+              Clavulanic Acid (125mg)</span>
           </p>
         </div>
         <div class="flex items-center gap-2 self-start sm:self-center">
-          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <span
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor" stroke-width="2.2" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             Pending pharmacist review
@@ -280,86 +299,92 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
         <!-- ==================== PILLAR 1: UNDERSTAND IT ==================== -->
-        <article class="lg:col-span-7 bg-white rounded-2xl border border-slate-300 shadow-sm overflow-hidden flex flex-col">
-          <div class="px-5 sm:px-6 py-4 bg-slate-100 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <article
+          class="lg:col-span-7 bg-white rounded-2xl border border-slate-300 shadow-sm overflow-hidden flex flex-col">
+          <div
+            class="px-5 sm:px-6 py-4 bg-slate-100 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
-              <span class="w-7 h-7 rounded-lg bg-brand-700 text-white text-xs font-bold flex items-center justify-center" aria-hidden="true">1</span>
-              <h4 class="text-base sm:text-lg font-bold text-slate-900">Understand It <span class="text-slate-600 font-medium text-sm">(Safety &amp; Translator)</span></h4>
+              <span
+                class="w-7 h-7 rounded-lg bg-brand-700 text-white text-xs font-bold flex items-center justify-center"
+                aria-hidden="true">1</span>
+              <h4 class="text-base sm:text-lg font-bold text-slate-900">Understand It <span
+                  class="text-slate-600 font-medium text-sm">(Safety &amp; Translator)</span></h4>
+              <span id="card1-release-badge"
+                class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-800 border border-slate-300">
+                IR
+              </span>
             </div>
 
-            <!-- Language Toggle & Audio Controls -->
+            <!-- Language Toggle -->
             <div class="flex items-center gap-2">
-              <div class="inline-flex bg-white rounded-xl p-1 border border-slate-300" role="group" aria-label="Language selector">
-                <button
-                  id="lang-en-btn"
-                  type="button"
-                  onclick="setLanguage('en')"
-                  aria-pressed="true"
-                  class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-brand-700 text-white cursor-pointer"
-                >
+              <div class="inline-flex bg-white rounded-xl p-1 border border-slate-300" role="group"
+                aria-label="Language selector">
+                <button id="lang-en-btn" type="button" onclick="setLanguage('en')" aria-pressed="true"
+                  class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-brand-700 text-white cursor-pointer">
                   English
                 </button>
-                <button
-                  id="lang-ml-btn"
-                  type="button"
-                  onclick="setLanguage('ml')"
-                  aria-pressed="false"
-                  class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-700 hover:text-slate-900 cursor-pointer"
-                >
+                <button id="lang-ml-btn" type="button" onclick="setLanguage('ml')" aria-pressed="false"
+                  class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-700 hover:text-slate-900 cursor-pointer">
                   മലയാളം
                 </button>
               </div>
-
-              <button
-                id="audio-btn"
-                type="button"
-                onclick="toggleSpeech()"
-                aria-label="Listen to medicine safety information"
-                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-50 text-brand-800 hover:bg-brand-100 border border-brand-300 transition cursor-pointer"
-              >
-                <svg id="audio-icon-play" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-                </svg>
-                <svg id="audio-icon-stop" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 10a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
-                </svg>
-                <span id="audio-btn-text">Listen</span>
-              </button>
             </div>
           </div>
 
           <div class="p-5 sm:p-6 space-y-3.5 flex-1">
-            <!-- Inline Malayalam Voice Notice (shown when device lacks ml-IN voice) -->
-            <div id="voice-notice" role="status" aria-live="polite" class="hidden p-3 rounded-xl bg-amber-100 border border-amber-300 text-xs font-semibold text-amber-900">
-              No Malayalam voice is installed on this browser/device. Audio playback may be unavailable or fall back to another voice.
+            <!-- Clinical Safety Guardrail Banner (shown when safetyTier === 'doctor_approval_required') -->
+            <div id="safety-tier-banner" role="alert"
+              class="hidden p-3.5 rounded-xl bg-amber-100 border-2 border-amber-400 text-amber-950 space-y-1">
+              <p class="text-xs sm:text-sm font-extrabold flex items-center gap-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-900 shrink-0" fill="none"
+                  viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                Doctor / Pharmacist Approval Required: Do not switch this medicine without doctor or pharmacist
+                confirmation.
+              </p>
+              <p class="text-xs font-semibold text-amber-900 leading-relaxed">
+                ഡോക്ടറുടെ / ഫാർമസിസ്റ്റിന്റെ അനുമതി ആവശ്യമാണ്: ഡോക്ടറോടോ ഫാർമസിസ്റ്റിനോടോ ചോദിക്കാതെ ഈ മരുന്ന്
+                മാറ്റരുത്.
+              </p>
             </div>
 
             <!-- What it treats -->
             <div class="p-4 rounded-xl bg-teal-50 border border-teal-200">
-              <span id="label-summary" class="inline-block px-2.5 py-0.5 rounded-md text-xs font-bold bg-brand-700 text-white mb-1.5">What It Treats</span>
+              <span id="label-summary"
+                class="inline-block px-2.5 py-0.5 rounded-md text-xs font-bold bg-brand-700 text-white mb-1.5">What It
+                Treats</span>
               <p id="med-summary-text" class="text-sm sm:text-base text-slate-900 leading-relaxed"></p>
             </div>
 
             <!-- How to take -->
             <div class="p-4 rounded-xl bg-sky-50 border border-sky-200">
-              <span id="label-usage" class="inline-block px-2.5 py-0.5 rounded-md text-xs font-bold bg-sky-800 text-white mb-1.5">How to Take</span>
+              <span id="label-usage"
+                class="inline-block px-2.5 py-0.5 rounded-md text-xs font-bold bg-sky-800 text-white mb-1.5">How to
+                Take</span>
               <p id="med-usage-text" class="text-sm sm:text-base text-slate-800 leading-relaxed"></p>
             </div>
 
             <!-- Common Side Effects -->
             <div class="p-4 rounded-xl bg-amber-50 border border-amber-300">
-              <span id="label-side-effects" class="inline-block px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-800 text-white mb-1.5">Common Side Effects</span>
+              <span id="label-side-effects"
+                class="inline-block px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-800 text-white mb-1.5">Common
+                Side Effects</span>
               <p id="med-side-effects-text" class="text-sm sm:text-base text-slate-900 leading-relaxed"></p>
             </div>
 
             <!-- Avoid Mixing With / Warnings -->
             <div class="p-4 rounded-xl bg-rose-50 border border-rose-300">
               <div class="flex items-center gap-1.5 mb-1.5">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-rose-800 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-rose-800 shrink-0" fill="none"
+                  viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
-                <span id="label-warnings" class="inline-block px-2.5 py-0.5 rounded-md text-xs font-bold bg-rose-800 text-white">Avoid Mixing With / Warnings</span>
+                <span id="label-warnings"
+                  class="inline-block px-2.5 py-0.5 rounded-md text-xs font-bold bg-rose-800 text-white">Avoid Mixing
+                  With / Warnings</span>
               </div>
               <p id="med-warnings-text" class="text-sm sm:text-base text-rose-950 font-medium leading-relaxed"></p>
             </div>
@@ -367,10 +392,21 @@
         </article>
 
         <!-- ==================== PILLAR 2: AFFORD IT (PER-UNIT COMPARISON) ==================== -->
-        <article class="lg:col-span-5 bg-white rounded-2xl border border-slate-300 shadow-sm overflow-hidden flex flex-col">
-          <div class="px-5 sm:px-6 py-4 bg-slate-100 border-b border-slate-200 flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-lg bg-brand-700 text-white text-xs font-bold flex items-center justify-center" aria-hidden="true">2</span>
-            <h4 class="text-base sm:text-lg font-bold text-slate-900">Afford It <span class="text-slate-600 font-medium text-sm">(Per-Unit Generic Comparison)</span></h4>
+        <article
+          class="lg:col-span-5 bg-white rounded-2xl border border-slate-300 shadow-sm overflow-hidden flex flex-col">
+          <div
+            class="px-5 sm:px-6 py-4 bg-slate-100 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span
+                class="w-7 h-7 rounded-lg bg-brand-700 text-white text-xs font-bold flex items-center justify-center"
+                aria-hidden="true">2</span>
+              <h4 class="text-base sm:text-lg font-bold text-slate-900">Afford It <span
+                  class="text-slate-600 font-medium text-sm">(Per-Unit Generic Comparison)</span></h4>
+            </div>
+            <span id="card2-release-badge"
+              class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-800 border border-slate-300">
+              IR
+            </span>
           </div>
 
           <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-5">
@@ -379,7 +415,8 @@
               <p class="text-xs font-bold uppercase tracking-wider text-slate-600">Exact Chemical Salt Composition</p>
               <p id="card2-salt" class="text-sm sm:text-base font-bold text-slate-900 mt-1"></p>
               <p class="text-xs text-slate-700 mt-1.5">
-                Comparing <strong>price per unit</strong> (<span id="card2-unit-label">tablet</span>) so different pack sizes are compared fairly.
+                Comparing <strong>price per unit</strong> (<span id="card2-unit-label">tablet</span>) so different pack
+                sizes are compared fairly.
               </p>
             </div>
 
@@ -399,11 +436,13 @@
 
               <!-- Generic Card -->
               <div class="p-4 rounded-xl bg-brand-50 border-2 border-brand-600 flex flex-col justify-between relative">
-                <span class="absolute -top-2.5 right-3 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-brand-700 text-white uppercase tracking-wide shadow-xs">
+                <span
+                  class="absolute -top-2.5 right-3 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-brand-700 text-white uppercase tracking-wide shadow-xs">
                   Generic
                 </span>
                 <div>
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-brand-800">Jan Aushadhi / Karunya</span>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-brand-800">Jan Aushadhi /
+                    Karunya</span>
                   <p id="card2-generic-name" class="text-sm font-bold text-slate-900 mt-1 leading-snug"></p>
                 </div>
                 <div class="mt-4">
@@ -415,55 +454,38 @@
 
             <!-- Savings Banner (Hidden until BOTH brand & generic per-unit prices are filled) -->
             <div id="card2-savings-wrapper" class="hidden pt-1">
-              <div class="w-full py-3.5 px-4 rounded-xl bg-emerald-100 border border-emerald-300 flex items-center justify-between gap-2">
+              <div
+                class="w-full py-3.5 px-4 rounded-xl bg-emerald-100 border border-emerald-300 flex items-center justify-between gap-2">
                 <div>
                   <p class="text-xs sm:text-sm font-bold text-emerald-950">Estimated Per-Unit Savings</p>
                   <p id="card2-savings-sub" class="text-[11px] text-emerald-900">Based on verified MRPs</p>
                 </div>
-                <span id="card2-savings-badge" class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-extrabold bg-emerald-800 text-white shadow-sm shrink-0"></span>
+                <span id="card2-savings-badge"
+                  class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-extrabold bg-emerald-800 text-white shadow-sm shrink-0"></span>
               </div>
             </div>
 
-            <!-- Inline Verified Price Input Form -->
-            <details class="rounded-xl border border-slate-300 bg-slate-50 p-3.5">
-              <summary class="text-xs font-bold text-slate-800 cursor-pointer select-none">
-                Verify / Fill Brand &amp; Generic Pack MRPs (Saved Locally)
-              </summary>
-              <form onsubmit="saveVerifiedPrices(event)" class="mt-3 space-y-2.5">
-                <div class="grid grid-cols-2 gap-2.5">
-                  <div>
-                    <label for="input-brand-pack" class="block text-[11px] font-bold text-slate-700 mb-1">Brand Pack Size</label>
-                    <input id="input-brand-pack" type="number" min="1" step="1" placeholder="e.g., 10" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs text-slate-900" />
-                  </div>
-                  <div>
-                    <label for="input-brand-mrp" class="block text-[11px] font-bold text-slate-700 mb-1">Brand Pack MRP (₹)</label>
-                    <input id="input-brand-mrp" type="number" min="0.1" step="0.01" placeholder="e.g., 223" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs text-slate-900" />
-                  </div>
-                </div>
-                <div class="grid grid-cols-2 gap-2.5">
-                  <div>
-                    <label for="input-generic-pack" class="block text-[11px] font-bold text-slate-700 mb-1">Generic Pack Size</label>
-                    <input id="input-generic-pack" type="number" min="1" step="1" readonly class="w-full px-2.5 py-1.5 rounded-lg bg-slate-200 border border-slate-300 text-xs text-slate-800 font-semibold" />
-                  </div>
-                  <div>
-                    <label for="input-generic-mrp" class="block text-[11px] font-bold text-slate-700 mb-1">Generic Pack MRP (₹)</label>
-                    <input id="input-generic-mrp" type="number" min="0.1" step="0.01" placeholder="e.g., 54" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs text-slate-900" />
-                  </div>
-                </div>
-                <button type="submit" class="w-full py-2 rounded-lg text-xs font-bold bg-brand-700 hover:bg-brand-800 text-white transition cursor-pointer">
-                  Save Verified Prices
-                </button>
-              </form>
-            </details>
+            <!-- Show Doctor / Pharmacist Verification Button -->
+            <button id="show-doctor-btn" type="button" onclick="openDoctorVerifyModal(this)"
+              class="w-full py-3 px-4 rounded-xl text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white transition flex items-center justify-center gap-2 shadow-sm cursor-pointer">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
+              Show Doctor / Pharmacist
+            </button>
           </div>
         </article>
       </div>
 
       <!-- ==================== PILLAR 3: FIND IT (DISTANCE LIST + MAP / PROXIMITY RADAR) ==================== -->
       <article class="bg-white rounded-2xl border border-slate-300 shadow-sm overflow-hidden">
-        <div class="px-5 sm:px-6 py-4 bg-slate-100 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div
+          class="px-5 sm:px-6 py-4 bg-slate-100 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-lg bg-brand-700 text-white text-xs font-bold flex items-center justify-center" aria-hidden="true">3</span>
+            <span class="w-7 h-7 rounded-lg bg-brand-700 text-white text-xs font-bold flex items-center justify-center"
+              aria-hidden="true">3</span>
             <div>
               <h4 class="text-base sm:text-lg font-bold text-slate-900">
                 Find It <span class="text-slate-600 font-medium text-sm">(Kottayam Pharmacies &amp; Portal Stock)</span>
@@ -476,28 +498,24 @@
 
           <div class="flex flex-wrap items-center gap-2">
             <!-- Use My Current Location GPS Button -->
-            <button
-              id="gps-btn"
-              type="button"
-              onclick="useMyCurrentLocation()"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-700 hover:bg-brand-800 text-white shadow-sm transition cursor-pointer"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+            <button id="gps-btn" type="button" onclick="useMyCurrentLocation()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-700 hover:bg-brand-800 text-white shadow-sm transition cursor-pointer">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
               Use My Current Location
             </button>
 
             <!-- Request Emergency Alert Button -->
-            <button
-              id="open-emergency-btn"
-              type="button"
-              onclick="openEmergencyModal('', this)"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-700 hover:bg-rose-800 text-white shadow-sm transition cursor-pointer"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+            <button id="open-emergency-btn" type="button" onclick="openEmergencyModal('', this)"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-700 hover:bg-rose-800 text-white shadow-sm transition cursor-pointer">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
               </svg>
               Request Emergency Alert
             </button>
@@ -510,29 +528,22 @@
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Town Hubs:</span>
               <div id="hub-pills-container" class="flex flex-wrap items-center gap-1.5"></div>
-              <span id="gps-helper-pill" class="hidden text-xs font-semibold text-brand-900 bg-brand-50 px-2.5 py-1 rounded-full border border-brand-300">
+              <span id="gps-helper-pill"
+                class="hidden text-xs font-semibold text-brand-900 bg-brand-50 px-2.5 py-1 rounded-full border border-brand-300">
                 GPS unavailable — tap any town hub to recalculate distances
               </span>
             </div>
 
             <!-- Toggle: Distance List vs Map View -->
-            <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-300 self-start lg:self-auto shrink-0" role="group" aria-label="Locator view mode">
-              <button
-                id="view-mode-list-btn"
-                type="button"
-                onclick="setLocatorViewMode('list')"
-                aria-pressed="true"
-                class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-xs cursor-pointer"
-              >
+            <div
+              class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-300 self-start lg:self-auto shrink-0"
+              role="group" aria-label="Locator view mode">
+              <button id="view-mode-list-btn" type="button" onclick="setLocatorViewMode('list')" aria-pressed="true"
+                class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-xs cursor-pointer">
                 Distance List
               </button>
-              <button
-                id="view-mode-map-btn"
-                type="button"
-                onclick="setLocatorViewMode('map')"
-                aria-pressed="false"
-                class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-700 hover:text-slate-900 cursor-pointer"
-              >
+              <button id="view-mode-map-btn" type="button" onclick="setLocatorViewMode('map')" aria-pressed="false"
+                class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-700 hover:text-slate-900 cursor-pointer">
                 Map View
               </button>
             </div>
@@ -540,28 +551,39 @@
 
           <!-- INTERACTIVE MAP VIEW (Esri Primary + CARTO Secondary; silently hides if blocked) -->
           <div id="map-view-wrapper" class="hidden rounded-2xl overflow-hidden border border-slate-300 shadow-xs">
-            <div id="kottayam-map" class="w-full h-72 sm:h-96 bg-slate-100" aria-label="Kottayam District pharmacies map"></div>
-            <div class="bg-white px-4 py-2.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700">
+            <div id="kottayam-map" class="w-full h-72 sm:h-96 bg-slate-100"
+              aria-label="Kottayam District pharmacies map"></div>
+            <div
+              class="bg-white px-4 py-2.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700">
               <div class="flex flex-wrap items-center gap-3.5">
-                <span class="inline-flex items-center gap-1.5 font-bold"><span class="w-2.5 h-2.5 rounded-full bg-blue-600" aria-hidden="true"></span> Your Location</span>
-                <span class="inline-flex items-center gap-1.5 font-bold"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600" aria-hidden="true"></span> In Stock</span>
-                <span class="inline-flex items-center gap-1.5 font-bold"><span class="w-2.5 h-2.5 rounded-full bg-amber-500" aria-hidden="true"></span> Low Stock</span>
-                <span class="inline-flex items-center gap-1.5 font-bold"><span class="w-2.5 h-2.5 rounded-full bg-rose-600" aria-hidden="true"></span> Out of Stock</span>
-                <span class="inline-flex items-center gap-1.5 font-bold"><span class="w-2.5 h-2.5 rounded-full bg-slate-500" aria-hidden="true"></span> Stock Unknown</span>
+                <span class="inline-flex items-center gap-1.5 font-bold"><span
+                    class="w-2.5 h-2.5 rounded-full bg-blue-600" aria-hidden="true"></span> Your Location</span>
+                <span class="inline-flex items-center gap-1.5 font-bold"><span
+                    class="w-2.5 h-2.5 rounded-full bg-emerald-600" aria-hidden="true"></span> In Stock</span>
+                <span class="inline-flex items-center gap-1.5 font-bold"><span
+                    class="w-2.5 h-2.5 rounded-full bg-amber-500" aria-hidden="true"></span> Low Stock</span>
+                <span class="inline-flex items-center gap-1.5 font-bold"><span
+                    class="w-2.5 h-2.5 rounded-full bg-rose-600" aria-hidden="true"></span> Out of Stock</span>
+                <span class="inline-flex items-center gap-1.5 font-bold"><span
+                    class="w-2.5 h-2.5 rounded-full bg-slate-500" aria-hidden="true"></span> Stock Unknown</span>
               </div>
               <span id="map-pharmacy-summary" class="font-semibold text-slate-600">Kottayam District</span>
             </div>
           </div>
 
           <!-- CUSTOM SVG PROXIMITY DISTANCE RADAR (viewBox 260x260, r=20, 49, 102) -->
-          <div id="proximity-radar-wrapper" class="rounded-2xl border border-slate-300 bg-gradient-to-br from-slate-900 via-slate-800 to-teal-950 text-white p-4 sm:p-5 overflow-hidden">
+          <div id="proximity-radar-wrapper"
+            class="rounded-2xl border border-slate-300 bg-gradient-to-br from-slate-900 via-slate-800 to-teal-950 text-white p-4 sm:p-5 overflow-hidden">
             <div class="flex flex-col md:flex-row items-center gap-5">
               <!-- SVG Radar Graphic -->
               <div class="w-full max-w-[240px] aspect-square shrink-0 relative flex items-center justify-center">
-                <svg id="proximity-radar-svg" viewBox="0 0 260 260" class="w-full h-full" role="img" aria-label="Proximity distance radar showing nearby Kottayam pharmacies">
+                <svg id="proximity-radar-svg" viewBox="0 0 260 260" class="w-full h-full" role="img"
+                  aria-label="Proximity distance radar showing nearby Kottayam pharmacies">
                   <!-- Concentric Distance Rings: 5 km (r=20), 12 km (r=49), 25 km (r=102) -->
-                  <circle cx="130" cy="130" r="102" fill="none" stroke="rgba(45,212,191,0.22)" stroke-width="1.2" stroke-dasharray="4 4" />
-                  <circle cx="130" cy="130" r="49" fill="none" stroke="rgba(45,212,191,0.32)" stroke-width="1.2" class="radar-ring-pulse" />
+                  <circle cx="130" cy="130" r="102" fill="none" stroke="rgba(45,212,191,0.22)" stroke-width="1.2"
+                    stroke-dasharray="4 4" />
+                  <circle cx="130" cy="130" r="49" fill="none" stroke="rgba(45,212,191,0.32)" stroke-width="1.2"
+                    class="radar-ring-pulse" />
                   <circle cx="130" cy="130" r="20" fill="none" stroke="rgba(45,212,191,0.45)" stroke-width="1.2" />
                   <!-- Crosshairs -->
                   <line x1="130" y1="12" x2="130" y2="248" stroke="rgba(45,212,191,0.16)" stroke-width="1" />
@@ -581,14 +603,20 @@
               <div class="flex-1 w-full space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-teal-300">Proximity Distance Radar</span>
-                    <h5 id="radar-center-title" class="text-base sm:text-lg font-extrabold text-white mt-0.5">Nearest Pharmacies to Ettumanoor</h5>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-teal-300">Proximity Distance
+                      Radar</span>
+                    <h5 id="radar-center-title" class="text-base sm:text-lg font-extrabold text-white mt-0.5">Nearest
+                      Pharmacies to Ettumanoor</h5>
                   </div>
                   <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-200">
-                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400" aria-hidden="true"></span> In Stock</span>
-                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400" aria-hidden="true"></span> Low</span>
-                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-400" aria-hidden="true"></span> Out</span>
-                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-slate-400" aria-hidden="true"></span> Unknown</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"
+                        aria-hidden="true"></span> In Stock</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"
+                        aria-hidden="true"></span> Low</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-400"
+                        aria-hidden="true"></span> Out</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-slate-400"
+                        aria-hidden="true"></span> Unknown</span>
                   </div>
                 </div>
                 <div id="radar-nearest-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
@@ -598,26 +626,37 @@
 
           <!-- Filter Bar: Stock Status Pills (with Out of Stock + Stock Unknown + Counts) + Pharmacy Search -->
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-1">
-            <div class="flex flex-wrap items-center gap-1.5" id="stock-filter-buttons" role="group" aria-label="Filter pharmacies by stock status">
-              <button type="button" onclick="setStockFilter('All')" data-filter="All" aria-pressed="true" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition cursor-pointer">All</button>
-              <button type="button" onclick="setStockFilter('In Stock')" data-filter="In Stock" aria-pressed="false" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-800 hover:bg-emerald-100 hover:text-emerald-900 border border-slate-300 transition cursor-pointer">In Stock</button>
-              <button type="button" onclick="setStockFilter('Low Stock')" data-filter="Low Stock" aria-pressed="false" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-800 hover:bg-amber-100 hover:text-amber-900 border border-slate-300 transition cursor-pointer">Low Stock</button>
-              <button type="button" onclick="setStockFilter('Out of Stock')" data-filter="Out of Stock" aria-pressed="false" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-800 hover:bg-rose-100 hover:text-rose-900 border border-slate-300 transition cursor-pointer">Out of Stock</button>
-              <button type="button" onclick="setStockFilter('Stock unknown')" data-filter="Stock unknown" aria-pressed="false" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-800 hover:bg-slate-200 border border-slate-300 transition cursor-pointer">Stock Unknown</button>
+            <div class="flex flex-wrap items-center gap-1.5" id="stock-filter-buttons" role="group"
+              aria-label="Filter pharmacies by stock status">
+              <button type="button" onclick="setStockFilter('All')" data-filter="All" aria-pressed="true"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition cursor-pointer">All</button>
+              <button type="button" onclick="setStockFilter('In Stock')" data-filter="In Stock" aria-pressed="false"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-800 hover:bg-emerald-100 hover:text-emerald-900 border border-slate-300 transition cursor-pointer">In
+                Stock</button>
+              <button type="button" onclick="setStockFilter('Low Stock')" data-filter="Low Stock" aria-pressed="false"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-800 hover:bg-amber-100 hover:text-amber-900 border border-slate-300 transition cursor-pointer">Low
+                Stock</button>
+              <button type="button" onclick="setStockFilter('Out of Stock')" data-filter="Out of Stock"
+                aria-pressed="false"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-800 hover:bg-rose-100 hover:text-rose-900 border border-slate-300 transition cursor-pointer">Out
+                of Stock</button>
+              <button type="button" onclick="setStockFilter('Stock unknown')" data-filter="Stock unknown"
+                aria-pressed="false"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-800 hover:bg-slate-200 border border-slate-300 transition cursor-pointer">Stock
+                Unknown</button>
             </div>
 
             <div class="relative w-full lg:w-72">
               <label for="pharmacy-filter-input" class="sr-only">Filter pharmacies by name or town</label>
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+              <svg xmlns="http://www.w3.org/2000/svg"
+                class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none"
+                viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
               </svg>
-              <input
-                id="pharmacy-filter-input"
-                type="text"
-                oninput="onPharmacySearchInput(this.value)"
+              <input id="pharmacy-filter-input" type="text" oninput="onPharmacySearchInput(this.value)"
                 placeholder="Filter pharmacy name or town..."
-                class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs sm:text-sm text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-600 focus:bg-white transition"
-              />
+                class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs sm:text-sm text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-600 focus:bg-white transition" />
             </div>
           </div>
 
@@ -626,12 +665,8 @@
 
           <!-- Show More Button -->
           <div id="show-more-container" class="hidden text-center pt-2">
-            <button
-              id="show-more-btn"
-              type="button"
-              onclick="showMorePharmacies()"
-              class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition cursor-pointer"
-            >
+            <button id="show-more-btn" type="button" onclick="showMorePharmacies()"
+              class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition cursor-pointer">
               Show More Pharmacies
             </button>
           </div>
@@ -643,17 +678,22 @@
     <section id="view-pharmacy" class="hidden space-y-6" aria-label="Pharmacy Staff Portal">
 
       <!-- SIGNED-OUT GATE: Firebase Auth Login OR Local Demo Session Selector -->
-      <div id="portal-auth-gate" class="bg-white rounded-2xl border border-slate-300 p-6 sm:p-8 shadow-sm max-w-xl mx-auto space-y-5">
+      <div id="portal-auth-gate"
+        class="bg-white rounded-2xl border border-slate-300 p-6 sm:p-8 shadow-sm max-w-xl mx-auto space-y-5">
         <div class="flex items-start gap-3">
-          <div class="w-11 h-11 rounded-xl bg-brand-100 text-brand-800 flex items-center justify-center shrink-0" aria-hidden="true">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          <div class="w-11 h-11 rounded-xl bg-brand-100 text-brand-800 flex items-center justify-center shrink-0"
+            aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
           </div>
           <div>
             <h2 class="text-xl font-extrabold text-slate-900">Pharmacy Staff Sign-In</h2>
             <p id="portal-auth-subtitle" class="text-xs sm:text-sm text-slate-700 mt-1">
-              Sign in with your assigned pharmacy account to update your store's stock and view patient emergency alerts.
+              Sign in with your assigned pharmacy account to update your store's stock and view patient emergency
+              alerts.
             </p>
           </div>
         </div>
@@ -661,29 +701,42 @@
         <!-- Live Firebase Auth Email & Password Form -->
         <form id="firebase-login-form" onsubmit="handleFirebaseLogin(event)" class="space-y-3.5 hidden">
           <div>
-            <label for="fb-email" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Pharmacy Email</label>
-            <input id="fb-email" type="email" required placeholder="pharmacy@kottayam.in" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm text-slate-900" />
+            <label for="fb-email" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Pharmacy
+              Email</label>
+            <input id="fb-email" type="email" required placeholder="pharmacy@kottayam.in"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm text-slate-900" />
           </div>
           <div>
-            <label for="fb-password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Password</label>
-            <input id="fb-password" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm text-slate-900" />
+            <label for="fb-password"
+              class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Password</label>
+            <input id="fb-password" type="password" required placeholder="••••••••"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm text-slate-900" />
           </div>
-          <p id="fb-login-error" class="hidden text-xs font-bold text-rose-800 bg-rose-100 border border-rose-300 rounded-lg px-3 py-2" role="alert"></p>
-          <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-bold bg-brand-700 hover:bg-brand-800 text-white shadow-sm transition cursor-pointer">
+          <p id="fb-login-error"
+            class="hidden text-xs font-bold text-rose-800 bg-rose-100 border border-rose-300 rounded-lg px-3 py-2"
+            role="alert"></p>
+          <button type="submit"
+            class="w-full py-2.5 rounded-xl text-sm font-bold bg-brand-700 hover:bg-brand-800 text-white shadow-sm transition cursor-pointer">
             Sign In with Firebase Auth
           </button>
         </form>
 
         <!-- Offline / Local Demo Fallback Session Selector (when Firebase config has placeholders or offline) -->
         <div id="local-demo-login-box" class="space-y-3.5">
-          <div class="p-3.5 rounded-xl bg-amber-100 border border-amber-300 text-xs text-amber-950 font-medium leading-relaxed">
-            <strong>Offline / Local Demo Mode:</strong> Firebase credentials are not configured (or device is offline). Select a demo pharmacy below to test portal stock updates &amp; alerts locally in this browser. <em>This local fallback is for demo testing only—not real authentication.</em>
+          <div
+            class="p-3.5 rounded-xl bg-amber-100 border border-amber-300 text-xs text-amber-950 font-medium leading-relaxed">
+            <strong>Offline / Local Demo Mode:</strong> Firebase credentials are not configured (or device is offline).
+            Select a demo pharmacy below to test portal stock updates &amp; alerts locally in this browser. <em>This
+              local fallback is for demo testing only—not real authentication.</em>
           </div>
           <div>
-            <label for="demo-login-pharmacy-select" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Select Demo Pharmacy</label>
-            <select id="demo-login-pharmacy-select" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-semibold text-slate-900 cursor-pointer"></select>
+            <label for="demo-login-pharmacy-select"
+              class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Select Demo Pharmacy</label>
+            <select id="demo-login-pharmacy-select"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-semibold text-slate-900 cursor-pointer"></select>
           </div>
-          <button type="button" onclick="handleDemoLogin()" class="w-full py-2.5 rounded-xl text-sm font-bold bg-brand-700 hover:bg-brand-800 text-white shadow-sm transition cursor-pointer">
+          <button type="button" onclick="handleDemoLogin()"
+            class="w-full py-2.5 rounded-xl text-sm font-bold bg-brand-700 hover:bg-brand-800 text-white shadow-sm transition cursor-pointer">
             Enter Local Demo Portal
           </button>
         </div>
@@ -692,19 +745,18 @@
       <!-- SIGNED-IN PORTAL WORKSPACE (Rendered only when authenticated) -->
       <div id="portal-workspace" class="hidden space-y-6">
         <!-- Signed-in Pharmacy Header Bar -->
-        <div class="bg-white rounded-2xl border border-slate-300 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div
+          class="bg-white rounded-2xl border border-slate-300 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <span id="portal-mode-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300">
+            <span id="portal-mode-badge"
+              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300">
               Live Firebase Session
             </span>
             <h2 id="portal-assigned-pharmacy-name" class="text-xl font-extrabold text-slate-900 mt-1.5"></h2>
             <p id="portal-assigned-pharmacy-meta" class="text-xs text-slate-600 mt-0.5"></p>
           </div>
-          <button
-            type="button"
-            onclick="handlePortalSignOut()"
-            class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition cursor-pointer self-start sm:self-center"
-          >
+          <button type="button" onclick="handlePortalSignOut()"
+            class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition cursor-pointer self-start sm:self-center">
             Sign Out
           </button>
         </div>
@@ -716,7 +768,8 @@
               <span class="w-2.5 h-2.5 rounded-full bg-rose-700" aria-hidden="true"></span>
               <h3 class="text-base sm:text-lg font-extrabold text-rose-950">Incoming Emergency Alerts</h3>
             </div>
-            <span id="portal-alert-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-700 text-white">0 Pending</span>
+            <span id="portal-alert-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-700 text-white">0
+              Pending</span>
           </div>
           <div id="portal-alerts-list" class="p-5 sm:p-6"></div>
         </div>
@@ -731,6 +784,56 @@
           </div>
           <div id="portal-medicine-list" class="divide-y divide-slate-200"></div>
         </div>
+
+        <!-- Verified Medicine Pack MRPs & Sizes Editor (Visible ONLY to signed-in pharmacy staff) -->
+        <div id="portal-price-editor"
+          class="bg-white rounded-2xl border border-slate-300 p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="border-b border-slate-200 pb-4">
+            <h3 class="text-lg font-extrabold text-slate-900">Verified Medicine Pack MRPs &amp; Sizes</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              Update brand and generic pack sizes and MRPs. Changes sync to Firestore when online (or save locally as
+              fallback) and update Patient View immediately.
+            </p>
+          </div>
+          <form onsubmit="saveVerifiedPrices(event)" class="space-y-4">
+            <div>
+              <label for="portal-price-med-select"
+                class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Select Medicine</label>
+              <select id="portal-price-med-select" onchange="renderPortalPriceForm()"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-semibold text-slate-900 cursor-pointer"></select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="portal-brand-pack" class="block text-xs font-bold text-slate-700 mb-1">Brand Pack Size
+                  (units)</label>
+                <input id="portal-brand-pack" type="number" min="1" step="1" required placeholder="e.g., 10"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900" />
+              </div>
+              <div>
+                <label for="portal-brand-mrp" class="block text-xs font-bold text-slate-700 mb-1">Brand Pack MRP
+                  (₹)</label>
+                <input id="portal-brand-mrp" type="number" min="0.1" step="0.01" required placeholder="e.g., 223"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900" />
+              </div>
+              <div>
+                <label for="portal-generic-pack" class="block text-xs font-bold text-slate-700 mb-1">Generic Pack Size
+                  (units)</label>
+                <input id="portal-generic-pack" type="number" min="1" step="1" required placeholder="e.g., 6"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900" />
+              </div>
+              <div>
+                <label for="portal-generic-mrp" class="block text-xs font-bold text-slate-700 mb-1">Generic Pack MRP
+                  (₹)</label>
+                <input id="portal-generic-mrp" type="number" min="0.1" step="0.01" required placeholder="e.g., 54"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900" />
+              </div>
+            </div>
+            <button type="submit"
+              class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm font-bold bg-brand-700 hover:bg-brand-800 text-white shadow-sm transition cursor-pointer">
+              Save Verified Prices
+            </button>
+          </form>
+        </div>
       </div>
     </section>
 
@@ -740,23 +843,21 @@
   <footer class="bg-slate-900 text-slate-200 mt-12 border-t border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
       <div class="p-4 rounded-xl bg-slate-800 border border-slate-700 flex items-start gap-3">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-amber-300 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-amber-300 shrink-0 mt-0.5" fill="none"
+          viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
         <p class="text-xs sm:text-sm text-slate-100 leading-relaxed">
-          <strong class="text-white">Medical Disclaimer:</strong> For informational purposes only. Always consult a registered medical practitioner before switching medicines.
+          <strong class="text-white">Medical Disclaimer:</strong> For informational purposes only. Always consult a
+          registered medical practitioner before switching medicines.
         </p>
       </div>
       <div class="mt-4 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-300 gap-3">
         <p>MediBridge • Kottayam District — Healthcare &amp; Accessibility Platform</p>
         <div class="flex items-center gap-3">
-          <button
-            id="simulate-offline-btn"
-            type="button"
-            onclick="toggleSimulatedOffline()"
-            aria-pressed="false"
-            class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-600 transition cursor-pointer"
-          >
+          <button id="simulate-offline-btn" type="button" onclick="toggleSimulatedOffline()" aria-pressed="false"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-600 transition cursor-pointer">
             Simulate Offline
           </button>
         </div>
@@ -765,13 +866,17 @@
   </footer>
 
   <!-- ==================== EMERGENCY ALERT MODAL (WCAG DIALOG) ==================== -->
-  <div id="emergency-modal" role="dialog" aria-modal="true" aria-labelledby="emergency-modal-title" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs">
+  <div id="emergency-modal" role="dialog" aria-modal="true" aria-labelledby="emergency-modal-title"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-300">
       <div class="flex items-start justify-between gap-3">
         <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-800 flex items-center justify-center shrink-0" aria-hidden="true">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+          <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-800 flex items-center justify-center shrink-0"
+            aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
             </svg>
           </div>
           <div>
@@ -779,8 +884,11 @@
             <p class="text-xs font-bold text-rose-800">In a medical emergency, call 108.</p>
           </div>
         </div>
-        <button type="button" onclick="closeEmergencyModal()" class="p-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer" aria-label="Close emergency alert dialog">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+        <button type="button" onclick="closeEmergencyModal()"
+          class="p-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
+          aria-label="Close emergency alert dialog">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+            stroke-width="2.2" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
@@ -788,32 +896,44 @@
 
       <form id="emergency-form" onsubmit="submitEmergencyAlert(event)" class="mt-4 space-y-3.5">
         <div>
-          <label for="modal-med-name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Medicine Needed</label>
-          <input id="modal-med-name" type="text" readonly class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-300 text-sm font-bold text-slate-900" />
+          <label for="modal-med-name"
+            class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Medicine Needed</label>
+          <input id="modal-med-name" type="text" readonly
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-300 text-sm font-bold text-slate-900" />
         </div>
         <div>
-          <label for="modal-patient-name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Patient / Contact Name</label>
-          <input id="modal-patient-name" type="text" required placeholder="e.g., Thomas Mathew" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm text-slate-900" />
+          <label for="modal-patient-name"
+            class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Patient / Contact Name</label>
+          <input id="modal-patient-name" type="text" required placeholder="e.g., Thomas Mathew"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm text-slate-900" />
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="modal-phone" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Contact Phone</label>
-            <input id="modal-phone" type="tel" required placeholder="e.g., 98765 43210" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm text-slate-900" />
+            <label for="modal-phone"
+              class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Contact Phone</label>
+            <input id="modal-phone" type="tel" required placeholder="e.g., 98765 43210"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm text-slate-900" />
           </div>
           <div>
-            <label for="modal-location" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Nearest Town</label>
-            <input id="modal-location" type="text" required placeholder="e.g., Ettumanoor" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm text-slate-900" />
+            <label for="modal-location"
+              class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Nearest Town</label>
+            <input id="modal-location" type="text" required placeholder="e.g., Ettumanoor"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm text-slate-900" />
           </div>
         </div>
         <div>
-          <label for="modal-notes" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Urgency / Notes (Optional)</label>
-          <textarea id="modal-notes" rows="2" placeholder="e.g., Need 2 strips urgently" class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900"></textarea>
+          <label for="modal-notes" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Urgency
+            / Notes (Optional)</label>
+          <textarea id="modal-notes" rows="2" placeholder="e.g., Need 2 strips urgently"
+            class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900"></textarea>
         </div>
         <div class="flex items-center justify-end gap-2 pt-2">
-          <button type="button" onclick="closeEmergencyModal()" class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+          <button type="button" onclick="closeEmergencyModal()"
+            class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 transition cursor-pointer">
             Cancel
           </button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-rose-700 hover:bg-rose-800 text-white shadow-sm transition cursor-pointer">
+          <button type="submit"
+            class="px-5 py-2.5 rounded-xl text-sm font-bold bg-rose-700 hover:bg-rose-800 text-white shadow-sm transition cursor-pointer">
             Submit Alert
           </button>
         </div>
@@ -822,24 +942,96 @@
   </div>
 
   <!-- ==================== FULFILLMENT CONFIRMATION MODAL (WCAG DIALOG) ==================== -->
-  <div id="fulfill-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="fulfill-modal-title" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs">
+  <div id="fulfill-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="fulfill-modal-title"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-300 space-y-4">
       <h3 id="fulfill-modal-title" class="text-lg font-extrabold text-slate-900">Confirm Stock &amp; Fulfill Alert</h3>
       <p id="fulfill-modal-body" class="text-sm text-slate-700 leading-relaxed"></p>
       <div class="flex items-center justify-end gap-2 pt-2">
-        <button type="button" onclick="closeFulfillModal()" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+        <button type="button" onclick="closeFulfillModal()"
+          class="px-4 py-2 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 transition cursor-pointer">
           Cancel
         </button>
-        <button type="button" onclick="confirmFulfillEmergencyAlert()" class="px-4 py-2 rounded-xl text-sm font-bold bg-emerald-700 hover:bg-emerald-800 text-white transition cursor-pointer">
+        <button type="button" onclick="confirmFulfillEmergencyAlert()"
+          class="px-4 py-2 rounded-xl text-sm font-bold bg-emerald-700 hover:bg-emerald-800 text-white transition cursor-pointer">
           Confirm &amp; Mark In Stock
         </button>
       </div>
     </div>
   </div>
 
+  <!-- ==================== SHOW DOCTOR / PHARMACIST VERIFICATION MODAL (WCAG DIALOG) ==================== -->
+  <div id="doctor-verify-modal" role="dialog" aria-modal="true" aria-labelledby="doctor-verify-modal-title"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/75 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border-2 border-slate-900 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span
+            class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-slate-900 text-white">
+            Doctor / Pharmacist Verification
+          </span>
+          <h3 id="doctor-verify-modal-title" class="text-xl font-extrabold text-slate-900 mt-1.5">
+            Salt-Matched Generic Check
+          </h3>
+        </div>
+        <button type="button" onclick="closeDoctorVerifyModal()" aria-label="Close verification modal"
+          class="p-2 rounded-lg text-slate-700 hover:text-slate-900 hover:bg-slate-100 cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+            stroke-width="2.2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-300 space-y-2.5">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Prescribed Brand</p>
+          <p id="dv-brand-name" class="text-lg font-extrabold text-slate-900"></p>
+        </div>
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Generic Salt Composition &amp;
+            Strength</p>
+          <p id="dv-salt-name" class="text-sm font-bold text-slate-900"></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <span id="dv-release-badge"
+            class="px-3 py-1 rounded-full text-xs font-extrabold bg-slate-200 text-slate-900 border border-slate-400"></span>
+          <span id="dv-safety-badge" class="px-3 py-1 rounded-full text-xs font-extrabold"></span>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-xl bg-teal-50 border-2 border-brand-700 space-y-2">
+        <p class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">
+          "Can this prescription be safely filled with this salt-matched generic equivalent?"
+        </p>
+        <p class="text-xs sm:text-sm font-bold text-slate-800 leading-relaxed">
+          "ഈ കുറിപ്പടിയിലെ മരുന്നിന് പകരമായി ഇതേ രാസഘടനയുള്ള (salt-matched) ജനറിക് മരുന്ന് സുരക്ഷിതമായി നൽകാമോ?"
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5 pt-1">
+        <a id="doctor-verify-wa-link" href="https://wa.me/" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-emerald-700 hover:bg-emerald-800 text-white transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24"
+            stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+          </svg>
+          Share via WhatsApp
+        </a>
+        <button type="button" onclick="closeDoctorVerifyModal()"
+          class="px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-200 hover:bg-slate-300 text-slate-900 transition cursor-pointer">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== TOAST NOTIFICATION ==================== -->
-  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300">
-    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-3 max-w-sm">
+  <div id="toast" role="status" aria-live="polite"
+    class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300">
+    <div
+      class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-3 max-w-sm">
       <span id="toast-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0" aria-hidden="true"></span>
       <p id="toast-message" class="text-sm font-medium"></p>
     </div>
@@ -855,12 +1047,12 @@
     // 1. FIREBASE CONFIGURATION (Replace placeholders for Live Firebase Mode)
     // =========================================================================
     const FIREBASE_CONFIG = {
-      apiKey: 'YOUR_API_KEY',
-      authDomain: 'YOUR_PROJECT_ID.firebaseapp.com',
-      projectId: 'YOUR_PROJECT_ID',
-      storageBucket: 'YOUR_PROJECT_ID.appspot.com',
-      messagingSenderId: 'YOUR_SENDER_ID',
-      appId: 'YOUR_APP_ID'
+      apiKey: 'AIzaSyCvYhTs8quzErRBwVIzdHPweFAQbzzLV-M',
+      authDomain: 'medibridge-kottayam.firebaseapp.com',
+      projectId: 'medibridge-kottayam',
+      storageBucket: 'medibridge-kottayam.firebasestorage.app',
+      messagingSenderId: '122791867233',
+      appId: '1:122791867233:web:ca55fb082e63f0f0960b20'
     };
 
     const isFirebaseConfigured = Boolean(
@@ -909,14 +1101,16 @@
         id: 'augmentin-625',
         brandName: 'Augmentin 625 Duo',
         salt: 'Amoxicillin (500mg) + Clavulanic Acid (125mg)',
+        releaseType: 'IR',
+        safetyTier: 'standard',
         category: 'Antibiotic',
         rxRequired: true,
         unitLabel: 'tablet',
-        brandPackSize: null, // VERIFY & FILL: local retail strip size
-        brandPackPrice: null, // VERIFY & FILL: local retail strip MRP
+        brandPackSize: 10,
+        brandPackPrice: 223,
         genericName: 'Amoxycillin 500mg + Clavulanic Acid 125mg (Jan Aushadhi)',
         genericPackSize: 6,
-        genericPackPrice: null, // VERIFY & FILL: PMBI MRP for 6 tablets
+        genericPackPrice: 54,
         keywords: ['antibiotic', 'infection', 'throat', 'sinus', 'ear', 'അണുബാധ', 'തൊണ്ടവേദന', 'ആന്റിബയോട്ടിക്'],
         english: {
           summary: 'A broad-spectrum antibiotic used to treat bacterial infections of the throat, ear, sinus, lungs, urinary tract, and skin.',
@@ -935,11 +1129,13 @@
         id: 'dolo-650',
         brandName: 'Dolo 650',
         salt: 'Paracetamol (650mg)',
+        releaseType: 'IR',
+        safetyTier: 'standard',
         category: 'Fever & Pain',
         rxRequired: false,
         unitLabel: 'tablet',
-        brandPackSize: null, // VERIFY & FILL
-        brandPackPrice: null, // VERIFY & FILL
+        brandPackSize: 15,
+        brandPackPrice: 34,
         genericName: 'Paracetamol Tablets IP 650mg (Jan Aushadhi)',
         genericPackSize: 15,
         genericPackPrice: 15, // Reference PMBI MRP (verify)
@@ -961,14 +1157,16 @@
         id: 'glycomet-gp1',
         brandName: 'Glycomet-GP 1',
         salt: 'Glimepiride (1mg) + Metformin (500mg)',
+        releaseType: 'SR',
+        safetyTier: 'doctor_approval_required',
         category: 'Diabetes',
         rxRequired: true,
         unitLabel: 'tablet',
-        brandPackSize: null, // VERIFY & FILL
-        brandPackPrice: null, // VERIFY & FILL
+        brandPackSize: 15,
+        brandPackPrice: 135,
         genericName: 'Glimepiride 1mg + Metformin 500mg SR (Jan Aushadhi)',
         genericPackSize: 10,
-        genericPackPrice: null, // VERIFY & FILL
+        genericPackPrice: 28,
         keywords: ['diabetes', 'sugar', 'blood sugar', 'പ്രമേഹം', 'ഷുഗർ'],
         english: {
           summary: 'Dual-action diabetes tablet that lowers high blood sugar in Type 2 Diabetes by boosting insulin release and improving insulin sensitivity.',
@@ -987,11 +1185,13 @@
         id: 'telma-40',
         brandName: 'Telma 40',
         salt: 'Telmisartan (40mg)',
+        releaseType: 'IR',
+        safetyTier: 'doctor_approval_required',
         category: 'Blood Pressure',
         rxRequired: true,
         unitLabel: 'tablet',
-        brandPackSize: null, // VERIFY & FILL
-        brandPackPrice: null, // VERIFY & FILL
+        brandPackSize: 15,
+        brandPackPrice: 185,
         genericName: 'Telmisartan Tablets IP 40mg (Jan Aushadhi)',
         genericPackSize: 10,
         genericPackPrice: 12, // Reference PMBI MRP (verify)
@@ -1013,14 +1213,16 @@
         id: 'ecosprin-av-75',
         brandName: 'Ecosprin AV 75',
         salt: 'Aspirin (75mg) + Atorvastatin (10mg)',
+        releaseType: 'DR',
+        safetyTier: 'doctor_approval_required',
         category: 'Cardiac & Cholesterol',
         rxRequired: true,
         unitLabel: 'capsule',
-        brandPackSize: null, // VERIFY & FILL
-        brandPackPrice: null, // VERIFY & FILL
+        brandPackSize: 15,
+        brandPackPrice: 82,
         genericName: 'Aspirin 75mg + Atorvastatin 10mg Capsules (Jan Aushadhi)',
         genericPackSize: 10,
-        genericPackPrice: null, // VERIFY & FILL
+        genericPackPrice: 18,
         keywords: ['heart', 'cardiac', 'cholesterol', 'blood thinner', 'ഹൃദയം', 'കൊളസ്ട്രോൾ'],
         english: {
           summary: 'Combines a low-dose blood thinner and a cholesterol-lowering statin to prevent heart attacks, blood clots, and strokes.',
@@ -1039,14 +1241,16 @@
         id: 'pan-d',
         brandName: 'Pan-D',
         salt: 'Pantoprazole (40mg) + Domperidone (30mg)',
+        releaseType: 'SR',
+        safetyTier: 'doctor_approval_required',
         category: 'Acidity & Gastric',
         rxRequired: true,
         unitLabel: 'capsule',
-        brandPackSize: null, // VERIFY & FILL
-        brandPackPrice: null, // VERIFY & FILL
+        brandPackSize: 15,
+        brandPackPrice: 210,
         genericName: 'Pantoprazole 40mg + Domperidone 30mg SR (Jan Aushadhi)',
         genericPackSize: 10,
-        genericPackPrice: null, // VERIFY & FILL
+        genericPackPrice: 24,
         keywords: ['gas', 'acidity', 'gastric', 'reflux', 'heartburn', 'ഗ്യാസ്', 'അസിഡിറ്റി', 'നെഞ്ചെരിച്ചിൽ'],
         english: {
           summary: 'Combines an acid reducer and a gut-motility helper to relieve acidity, heartburn, acid reflux (GERD), bloating, and nausea.',
@@ -1065,11 +1269,13 @@
         id: 'azithral-500',
         brandName: 'Azithral 500',
         salt: 'Azithromycin (500mg)',
+        releaseType: 'IR',
+        safetyTier: 'standard',
         category: 'Antibiotic',
         rxRequired: true,
         unitLabel: 'tablet',
-        brandPackSize: null, // VERIFY & FILL
-        brandPackPrice: null, // VERIFY & FILL
+        brandPackSize: 5,
+        brandPackPrice: 132,
         genericName: 'Azithromycin Tablets IP 500mg (Jan Aushadhi)',
         genericPackSize: 3,
         genericPackPrice: 36, // Reference PMBI MRP (verify)
@@ -1091,11 +1297,13 @@
         id: 'shelcal-500',
         brandName: 'Shelcal 500',
         salt: 'Calcium (500mg) + Vitamin D3 (250 IU)',
+        releaseType: 'IR',
+        safetyTier: 'standard',
         category: 'Bone & Supplement',
         rxRequired: false,
         unitLabel: 'tablet',
-        brandPackSize: null, // VERIFY & FILL
-        brandPackPrice: null, // VERIFY & FILL
+        brandPackSize: 15,
+        brandPackPrice: 145,
         genericName: 'Calcium 500mg + Vitamin D3 250 IU (Jan Aushadhi)',
         genericPackSize: 10,
         genericPackPrice: 18, // Reference PMBI MRP (verify)
@@ -1117,14 +1325,16 @@
         id: 'allegra-120',
         brandName: 'Allegra 120',
         salt: 'Fexofenadine (120mg)',
+        releaseType: 'IR',
+        safetyTier: 'standard',
         category: 'Allergy',
         rxRequired: true,
         unitLabel: 'tablet',
-        brandPackSize: null, // VERIFY & FILL
-        brandPackPrice: null, // VERIFY & FILL
+        brandPackSize: 10,
+        brandPackPrice: 218,
         genericName: 'Fexofenadine Hydrochloride 120mg (Jan Aushadhi)',
         genericPackSize: 10,
-        genericPackPrice: null, // VERIFY & FILL
+        genericPackPrice: 25,
         keywords: ['allergy', 'sneezing', 'cold', 'itching', 'hives', 'അലർജി', 'തുമ്മൽ', 'ജലദോഷം'],
         english: {
           summary: 'A non-drowsy antihistamine that relieves seasonal allergy symptoms such as sneezing, runny nose, itchy eyes, and skin hives.',
@@ -1143,14 +1353,16 @@
         id: 'mixtard-30',
         brandName: 'Human Mixtard 30/70',
         salt: 'Human Insulin (30% Soluble + 70% Isophane)',
+        releaseType: 'SR',
+        safetyTier: 'doctor_approval_required',
         category: 'Diabetes (Critical)',
         rxRequired: true,
         unitLabel: '3 ml cartridge',
-        brandPackSize: null, // VERIFY & FILL
-        brandPackPrice: null, // VERIFY & FILL
+        brandPackSize: 1,
+        brandPackPrice: 240,
         genericName: 'Biphasic Isophane Human Insulin 30/70 (Karunya)',
         genericPackSize: 1,
-        genericPackPrice: null, // VERIFY & FILL
+        genericPackPrice: 115,
         keywords: ['insulin', 'diabetes', 'sugar', 'injection', 'ഇൻസുലിൻ', 'പ്രമേഹം', 'ഷുഗർ'],
         english: {
           summary: 'Premixed fast-acting and intermediate-acting human insulin used to control blood sugar levels in Type 1 and Type 2 Diabetes.',
@@ -1178,8 +1390,6 @@
 
     let selectedMedicineId = 'augmentin-625';
     let currentLang = 'en';
-    let isSpeaking = false;
-    let cachedVoices = [];
     let toastTimeout = null;
     let simulatedOffline = false;
     let lastSyncedTime = loadFromStorage(STORAGE_KEY_LAST_SYNC, new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
@@ -1230,7 +1440,7 @@
     function saveToStorage(key, value) {
       try {
         localStorage.setItem(key, JSON.stringify(value));
-      } catch (e) {}
+      } catch (e) { }
     }
 
     function isAppOffline() {
@@ -1282,6 +1492,28 @@
           }
         );
 
+        // Listen to verified medicine prices in Firestore
+        onSnapshot(
+          collection(fbDb, 'medicinePrices'),
+          (snapshot) => {
+            snapshot.forEach((docSnap) => {
+              const data = docSnap.data();
+              if (data && typeof data === 'object') {
+                priceOverrides[docSnap.id] = {
+                  brandPackSize: Number.isFinite(Number(data.brandPackSize)) ? Number(data.brandPackSize) : null,
+                  brandPackPrice: Number.isFinite(Number(data.brandPackPrice)) ? Number(data.brandPackPrice) : null,
+                  genericPackSize: Number.isFinite(Number(data.genericPackSize)) ? Number(data.genericPackSize) : null,
+                  genericPackPrice: Number.isFinite(Number(data.genericPackPrice)) ? Number(data.genericPackPrice) : null
+                };
+              }
+            });
+            saveToStorage(STORAGE_KEY_PRICES, priceOverrides);
+            renderSelectedMedicine();
+            if (assignedPharmacyId) renderPortalPriceForm();
+          },
+          () => { }
+        );
+
         // Listen to Firebase Auth state for Pharmacy Portal
         onAuthStateChanged(fbAuth, async (user) => {
           currentFirebaseUser = user;
@@ -1325,7 +1557,7 @@
           updateAlertBadges();
           renderPortalAlerts();
         },
-        () => {}
+        () => { }
       );
     }
 
@@ -1475,7 +1707,7 @@
             renderPharmacySection();
           }
           return;
-        } catch (err) {}
+        } catch (err) { }
       }
     }
 
@@ -1824,10 +2056,10 @@
         const badgeCls = status === 'In Stock'
           ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
           : status === 'Low Stock'
-          ? 'bg-amber-100 text-amber-900 border-amber-300'
-          : status === 'Out of Stock'
-          ? 'bg-rose-100 text-rose-900 border-rose-300'
-          : 'bg-slate-200 text-slate-800 border-slate-300';
+            ? 'bg-amber-100 text-amber-900 border-amber-300'
+            : status === 'Out of Stock'
+              ? 'bg-rose-100 text-rose-900 border-rose-300'
+              : 'bg-slate-200 text-slate-800 border-slate-300';
         const dotCls = status === 'In Stock' ? 'bg-emerald-700' : status === 'Low Stock' ? 'bg-amber-700' : status === 'Out of Stock' ? 'bg-rose-700' : 'bg-slate-600';
         const dirUrl = safeDirectionsUrl(p.lat, p.lon);
 
@@ -1998,7 +2230,6 @@
 
     window.selectMedicineById = function (id) {
       selectedMedicineId = id;
-      stopSpeech();
       closeSearchDropdown();
       const med = MEDICINES.find(m => m.id === id);
       if (med) {
@@ -2016,7 +2247,7 @@
       return {
         brandPackSize: ov.brandPackSize ?? med.brandPackSize,
         brandPackPrice: ov.brandPackPrice ?? med.brandPackPrice,
-        genericPackSize: med.genericPackSize,
+        genericPackSize: ov.genericPackSize ?? med.genericPackSize,
         genericPackPrice: ov.genericPackPrice ?? med.genericPackPrice
       };
     }
@@ -2037,6 +2268,34 @@
       document.getElementById('med-brand-title').textContent = med.brandName;
       document.getElementById('med-salt-subtitle').textContent = med.salt;
 
+      const releaseLabels = {
+        IR: 'IR • Immediate Release',
+        SR: 'SR • Sustained Release',
+        XR: 'XR • Extended Release',
+        DR: 'DR • Delayed Release'
+      };
+      const releaseText = releaseLabels[med.releaseType] || med.releaseType || 'IR';
+      const isModifiedRelease = med.releaseType && med.releaseType !== 'IR';
+      const releaseBadgeClass = isModifiedRelease
+        ? 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-900 border border-indigo-300'
+        : 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-800 border border-slate-300';
+
+      const card1RelBadge = document.getElementById('card1-release-badge');
+      const card2RelBadge = document.getElementById('card2-release-badge');
+      if (card1RelBadge) {
+        card1RelBadge.textContent = releaseText;
+        card1RelBadge.className = releaseBadgeClass;
+      }
+      if (card2RelBadge) {
+        card2RelBadge.textContent = releaseText;
+        card2RelBadge.className = releaseBadgeClass;
+      }
+
+      const safetyBanner = document.getElementById('safety-tier-banner');
+      if (safetyBanner) {
+        safetyBanner.classList.toggle('hidden', med.safetyTier !== 'doctor_approval_required');
+      }
+
       const isEn = currentLang === 'en';
       const content = isEn ? med.english : med.malayalam;
       document.getElementById('label-summary').textContent = isEn ? 'What It Treats' : 'എന്തിനാണ് ഉപയോഗിക്കുന്നത്';
@@ -2054,11 +2313,6 @@
       document.getElementById('card2-unit-label').textContent = med.unitLabel;
       document.getElementById('card2-branded-name').textContent = med.brandName;
       document.getElementById('card2-generic-name').textContent = med.genericName;
-
-      document.getElementById('input-brand-pack').value = p.brandPackSize ?? '';
-      document.getElementById('input-brand-mrp').value = p.brandPackPrice ?? '';
-      document.getElementById('input-generic-pack').value = p.genericPackSize;
-      document.getElementById('input-generic-mrp').value = p.genericPackPrice ?? '';
 
       const brandUnit = (p.brandPackSize > 0 && p.brandPackPrice > 0) ? (p.brandPackPrice / p.brandPackSize) : null;
       const genericUnit = (p.genericPackSize > 0 && p.genericPackPrice > 0) ? (p.genericPackPrice / p.genericPackSize) : null;
@@ -2082,29 +2336,47 @@
       renderPharmacySection();
     }
 
-    window.saveVerifiedPrices = function (event) {
+    window.saveVerifiedPrices = async function (event) {
       event.preventDefault();
-      const bPack = parseFloat(document.getElementById('input-brand-pack').value);
-      const bMrp = parseFloat(document.getElementById('input-brand-mrp').value);
-      const gMrp = parseFloat(document.getElementById('input-generic-mrp').value);
+      if (!assignedPharmacyId) {
+        showToast('Sign in to the Pharmacy Portal to edit prices.', 'rose');
+        return;
+      }
+      const medId = document.getElementById('portal-price-med-select').value;
+      const bPack = parseFloat(document.getElementById('portal-brand-pack').value);
+      const bMrp = parseFloat(document.getElementById('portal-brand-mrp').value);
+      const gPack = parseFloat(document.getElementById('portal-generic-pack').value);
+      const gMrp = parseFloat(document.getElementById('portal-generic-mrp').value);
 
-      priceOverrides[selectedMedicineId] = {
+      const updated = {
         brandPackSize: Number.isFinite(bPack) && bPack > 0 ? bPack : null,
         brandPackPrice: Number.isFinite(bMrp) && bMrp > 0 ? bMrp : null,
+        genericPackSize: Number.isFinite(gPack) && gPack > 0 ? gPack : null,
         genericPackPrice: Number.isFinite(gMrp) && gMrp > 0 ? gMrp : null
       };
+      priceOverrides[medId] = updated;
       saveToStorage(STORAGE_KEY_PRICES, priceOverrides);
       renderSelectedMedicine();
-      showToast('Verified per-unit prices saved locally.', 'emerald');
+
+      if (liveFirebaseActive && !isAppOffline() && fbDb && currentFirebaseUser) {
+        try {
+          await setDoc(doc(fbDb, 'medicinePrices', medId), {
+            ...updated,
+            updatedBy: assignedPharmacyId,
+            updatedAt: serverTimestamp()
+          }, { merge: true });
+          showToast('Verified pack prices synced to Firebase.', 'emerald');
+          return;
+        } catch (err) { }
+      }
+      showToast('Verified pack prices saved locally.', 'amber');
     };
 
     // =========================================================================
-    // 14. LANGUAGE TOGGLE & WEB SPEECH API (WITH MALAYALAM VOICE FEEDBACK)
+    // 14. LANGUAGE TOGGLE & DOCTOR/PHARMACIST VERIFICATION MODAL
     // =========================================================================
     window.setLanguage = function (lang) {
       currentLang = lang;
-      stopSpeech();
-      document.getElementById('voice-notice').classList.add('hidden');
       const enBtn = document.getElementById('lang-en-btn');
       const mlBtn = document.getElementById('lang-ml-btn');
       enBtn.setAttribute('aria-pressed', String(lang === 'en'));
@@ -2120,61 +2392,50 @@
       renderSelectedMedicine();
     };
 
-    window.toggleSpeech = function () {
-      if (isSpeaking) { stopSpeech(); return; }
-      try {
-        if (!('speechSynthesis' in window)) {
-          showToast('Speech playback is not supported in this browser.', 'amber');
-          return;
-        }
-        const med = MEDICINES.find(m => m.id === selectedMedicineId) || MEDICINES[0];
-        const isEn = currentLang === 'en';
-        const data = isEn ? med.english : med.malayalam;
-        const voices = cachedVoices.length ? cachedVoices : (window.speechSynthesis.getVoices() || []);
-        const selectedVoice = isEn
-          ? (voices.find(v => v.lang && v.lang.toLowerCase() === 'en-in') || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en')))
-          : voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ml'));
+    window.openDoctorVerifyModal = function (triggerEl = null) {
+      lastModalTrigger = triggerEl || document.activeElement;
+      const med = MEDICINES.find(m => m.id === selectedMedicineId) || MEDICINES[0];
+      const releaseLabels = {
+        IR: 'IR • Immediate Release',
+        SR: 'SR • Sustained Release',
+        XR: 'XR • Extended Release',
+        DR: 'DR • Delayed Release'
+      };
+      const releaseText = releaseLabels[med.releaseType] || med.releaseType || 'IR';
+      const isApprovalRequired = med.safetyTier === 'doctor_approval_required';
 
-        const voiceNotice = document.getElementById('voice-notice');
-        if (!isEn && !selectedVoice) {
-          voiceNotice.classList.remove('hidden');
-          showToast('No Malayalam voice installed on this device.', 'amber');
-          return;
-        }
-        voiceNotice.classList.add('hidden');
+      document.getElementById('dv-brand-name').textContent = med.brandName;
+      document.getElementById('dv-salt-name').textContent = med.salt;
+      document.getElementById('dv-release-badge').textContent = `Release: ${releaseText}`;
 
-        const textToRead = `${med.brandName}. ${data.summary} ${data.usage} ${data.sideEffects} ${data.warnings}`;
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(textToRead);
-        utterance.lang = isEn ? 'en-IN' : 'ml-IN';
-        if (selectedVoice) utterance.voice = selectedVoice;
-        utterance.rate = 0.95;
-        utterance.onstart = () => { isSpeaking = true; updateAudioButtonUI(true); };
-        utterance.onend = () => { isSpeaking = false; updateAudioButtonUI(false); };
-        utterance.onerror = () => { isSpeaking = false; updateAudioButtonUI(false); };
-        window.speechSynthesis.speak(utterance);
-      } catch (err) {
-        isSpeaking = false;
-        updateAudioButtonUI(false);
+      const safetyBadge = document.getElementById('dv-safety-badge');
+      if (isApprovalRequired) {
+        safetyBadge.textContent = 'Doctor / Pharmacist Approval Required';
+        safetyBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-950 border border-amber-400';
+      } else {
+        safetyBadge.textContent = 'Standard Salt-Matched Generic';
+        safetyBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-950 border border-emerald-400';
       }
+
+      const waMessage = [
+        'MediBridge Verification Request:',
+        `Prescribed Brand: ${med.brandName}`,
+        `Generic Salt & Strength: ${med.salt}`,
+        `Release Type: ${releaseText}`,
+        'Question: Can this prescription be safely filled with this salt-matched generic equivalent?'
+      ].join('\n');
+      document.getElementById('doctor-verify-wa-link').href = `https://wa.me/?text=${encodeURIComponent(waMessage)}`;
+
+      const modal = document.getElementById('doctor-verify-modal');
+      modal.classList.remove('hidden');
+      const closeBtn = modal.querySelector('button[onclick="closeDoctorVerifyModal()"]');
+      if (closeBtn) closeBtn.focus();
     };
 
-    function stopSpeech() {
-      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
-      isSpeaking = false;
-      updateAudioButtonUI(false);
-    }
-
-    function updateAudioButtonUI(speaking) {
-      const btn = document.getElementById('audio-btn');
-      document.getElementById('audio-icon-play').classList.toggle('hidden', speaking);
-      document.getElementById('audio-icon-stop').classList.toggle('hidden', !speaking);
-      document.getElementById('audio-btn-text').textContent = speaking ? 'Stop' : 'Listen';
-      btn.setAttribute('aria-label', speaking ? 'Stop audio playback' : 'Listen to medicine safety information');
-      btn.className = speaking
-        ? 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-700 text-white hover:bg-rose-800 border border-rose-700 transition cursor-pointer'
-        : 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-50 text-brand-800 hover:bg-brand-100 border border-brand-300 transition cursor-pointer';
-    }
+    window.closeDoctorVerifyModal = function () {
+      document.getElementById('doctor-verify-modal').classList.add('hidden');
+      if (lastModalTrigger && typeof lastModalTrigger.focus === 'function') lastModalTrigger.focus();
+    };
 
     // =========================================================================
     // 15. PHARMACY PORTAL AUTH (FIREBASE AUTH + LOCAL DEMO FALLBACK)
@@ -2256,8 +2517,32 @@
       showToast('Signed out of Pharmacy Portal.', 'emerald');
     };
 
+    function populatePortalPriceDropdown() {
+      const sel = document.getElementById('portal-price-med-select');
+      if (!sel) return;
+      const prev = sel.value || selectedMedicineId;
+      sel.innerHTML = MEDICINES.map(m =>
+        `<option value="${escapeHtml(m.id)}">${escapeHtml(m.brandName)} — ${escapeHtml(m.salt)}</option>`
+      ).join('');
+      if (MEDICINES.some(m => m.id === prev)) sel.value = prev;
+    }
+
+    window.renderPortalPriceForm = function () {
+      const sel = document.getElementById('portal-price-med-select');
+      if (!sel || !sel.value) return;
+      const med = MEDICINES.find(m => m.id === sel.value);
+      if (!med) return;
+      const p = getEffectivePrices(med);
+      document.getElementById('portal-brand-pack').value = p.brandPackSize ?? '';
+      document.getElementById('portal-brand-mrp').value = p.brandPackPrice ?? '';
+      document.getElementById('portal-generic-pack').value = p.genericPackSize ?? '';
+      document.getElementById('portal-generic-mrp').value = p.genericPackPrice ?? '';
+    };
+
     function renderPharmacyPortal() {
       if (!assignedPharmacyId) return;
+      populatePortalPriceDropdown();
+      renderPortalPriceForm();
       const pharm = pharmacies.find(p => p.id === assignedPharmacyId) || { id: assignedPharmacyId, source: 'builtin' };
       const container = document.getElementById('portal-medicine-list');
       const statuses = ['In Stock', 'Low Stock', 'Out of Stock', 'Stock unknown'];
@@ -2343,7 +2628,7 @@
           window.closeEmergencyModal();
           showToast('Alert submitted to signed-in pharmacies. In an emergency call 108.', 'emerald');
           return;
-        } catch (err) {}
+        } catch (err) { }
       }
 
       emergencyAlerts.unshift(newAlert);
@@ -2379,7 +2664,7 @@
       if (alertObj) {
         await saveStockStatus(assignedPharmacyId, alertObj.medicineId, 'In Stock');
         if (liveFirebaseActive && !isAppOffline() && fbDb && currentFirebaseUser) {
-          try { await deleteDoc(doc(fbDb, 'emergencyAlerts', alertObj.id)); } catch (err) {}
+          try { await deleteDoc(doc(fbDb, 'emergencyAlerts', alertObj.id)); } catch (err) { }
         }
         emergencyAlerts = emergencyAlerts.filter(a => a.id !== alertObj.id);
         saveToStorage(STORAGE_KEY_ALERTS, emergencyAlerts);
@@ -2437,7 +2722,6 @@
     // 17. TABS, LARGE TEXT TOGGLE, GLOBAL ESCAPE, CROSS-TAB SYNC & PWA SW
     // =========================================================================
     window.switchTab = function (tab) {
-      stopSpeech();
       const isPatient = tab === 'patient';
       document.getElementById('view-patient').classList.toggle('hidden', !isPatient);
       document.getElementById('view-pharmacy').classList.toggle('hidden', isPatient);
@@ -2476,6 +2760,8 @@
         window.closeEmergencyModal();
       } else if (!document.getElementById('fulfill-confirm-modal').classList.contains('hidden')) {
         window.closeFulfillModal();
+      } else if (!document.getElementById('doctor-verify-modal').classList.contains('hidden')) {
+        window.closeDoctorVerifyModal();
       }
     });
 
@@ -2502,7 +2788,7 @@
     // Safe Service Worker registration (skipped in preview/blob/file origins)
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js').catch(() => { });
       });
     }
 
@@ -2512,9 +2798,8 @@
     function showToast(message, color = 'emerald') {
       const toast = document.getElementById('toast');
       document.getElementById('toast-message').textContent = message;
-      document.getElementById('toast-dot').className = `w-2.5 h-2.5 rounded-full shrink-0 ${
-        color === 'amber' ? 'bg-amber-400' : color === 'rose' ? 'bg-rose-400' : 'bg-emerald-400'
-      }`;
+      document.getElementById('toast-dot').className = `w-2.5 h-2.5 rounded-full shrink-0 ${color === 'amber' ? 'bg-amber-400' : color === 'rose' ? 'bg-rose-400' : 'bg-emerald-400'
+        }`;
       toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
       if (toastTimeout) clearTimeout(toastTimeout);
       toastTimeout = setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none'), 3800);
@@ -2536,12 +2821,6 @@
         document.documentElement.classList.add('large-text');
         document.getElementById('large-text-toggle').setAttribute('aria-pressed', 'true');
       }
-      if ('speechSynthesis' in window) {
-        cachedVoices = window.speechSynthesis.getVoices() || [];
-        window.speechSynthesis.onvoiceschanged = () => {
-          cachedVoices = window.speechSynthesis.getVoices() || [];
-        };
-      }
       sortPharmaciesByDistance();
       populateDemoLoginDropdown();
       renderHubPills();
@@ -2553,4 +2832,5 @@
     });
   </script>
 </body>
+
 </html>
