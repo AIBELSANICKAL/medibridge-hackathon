@@ -311,15 +311,16 @@ function subscribeToFirestoreAlerts() {
     (snap) => {
       const list = [];
       snap.forEach((docSnap) => {
-        list.push({ id: docSnap.id, ...docSnap.data() });
+        // Put id: docSnap.id AFTER ...docSnap.data() so any stored 'id' field never overwrites the real Firestore doc ID
+        list.push({ ...docSnap.data(), id: docSnap.id });
       });
       state.alerts = list;
       saveJson(STORAGE_KEYS.ALERTS, list);
       renderPortalAlerts();
       updateAlertBadge();
     },
-    () => {
-      // Fallback to cached alerts if offline
+    (err) => {
+      console.error("[MediBridge] emergencyAlerts snapshot error:", err);
     }
   );
 }
@@ -1512,13 +1513,19 @@ async function confirmFulfillAction() {
   if (isLiveFirebaseActive() && state.authUser && state.fbDb && state.fbModules) {
     try {
       const { fsMod } = state.fbModules;
-      await fsMod.updateDoc(fsMod.doc(state.fbDb, "emergencyAlerts", alertId), {
+      await fsMod.updateDoc(fsMod.doc(state.fbDb, "emergencyAlerts", alertObj.id), {
         status: "fulfilled",
+        fulfilledBy: pharmacy.id,
+        fulfilledAt: fsMod.serverTimestamp(),
         fulfilledByPharmacyId: pharmacy.id,
         fulfilledByPharmacyName: pharmacy.name
       });
-    } catch {
-      // Keep local update if offline/rule mismatch
+    } catch (err) {
+      console.error("[MediBridge] Failed to fulfill emergency alert in Firestore:", err);
+      closeFulfillModal();
+      showToast(`Firestore update failed: ${err?.message || "permission or document error"}`);
+      renderAll();
+      return;
     }
   }
 
