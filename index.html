@@ -458,12 +458,20 @@
                 class="w-full py-3.5 px-4 rounded-xl bg-emerald-100 border border-emerald-300 flex items-center justify-between gap-2">
                 <div>
                   <p class="text-xs sm:text-sm font-bold text-emerald-950">Estimated Per-Unit Savings</p>
-                  <p id="card2-savings-sub" class="text-[11px] text-emerald-900">Based on verified MRPs</p>
+                  <p id="card2-savings-sub" class="text-[11px] text-emerald-900">Indicative / Est. MRPs (confirm at
+                    pharmacy)</p>
                 </div>
                 <span id="card2-savings-badge"
                   class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-extrabold bg-emerald-800 text-white shadow-sm shrink-0"></span>
               </div>
             </div>
+
+            <!-- Monthly Chronic-Care List Toggle Button -->
+            <button id="monthly-list-toggle-btn" type="button" onclick="toggleSelectedInMonthlyList()"
+              aria-pressed="false"
+              class="w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border-2 border-emerald-600 transition flex items-center justify-center gap-2 cursor-pointer">
+              + Add to Monthly List
+            </button>
 
             <!-- Show Doctor / Pharmacist Verification Button -->
             <button id="show-doctor-btn" type="button" onclick="openDoctorVerifyModal(this)"
@@ -840,7 +848,7 @@
   </main>
 
   <!-- ==================== FOOTER & MEDICAL DISCLAIMER ==================== -->
-  <footer class="bg-slate-900 text-slate-200 mt-12 border-t border-slate-800">
+  <footer id="app-footer" class="bg-slate-900 text-slate-200 mt-12 border-t border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
       <div class="p-4 rounded-xl bg-slate-800 border border-slate-700 flex items-start gap-3">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-amber-300 shrink-0 mt-0.5" fill="none"
@@ -1027,6 +1035,109 @@
     </div>
   </div>
 
+  <!-- ==================== MONTHLY CHRONIC-CARE SAVINGS STICKY BAR ==================== -->
+  <div id="monthly-tray-bar" role="region" aria-label="Monthly chronic-care savings summary"
+    class="hidden fixed bottom-0 inset-x-0 z-30 bg-slate-900 text-white border-t-2 border-emerald-400 shadow-2xl">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 min-w-0">
+        <span id="monthly-bar-count"
+          class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-600 text-white shrink-0">
+          0 Meds
+        </span>
+        <div class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-xs sm:text-sm">
+          <span>
+            <span class="text-slate-300 font-medium">Est. Monthly:</span>
+            <strong id="monthly-bar-monthly-savings" class="text-emerald-300 font-extrabold">₹0</strong>
+          </span>
+          <span>
+            <span class="text-slate-300 font-medium">Est. Yearly:</span>
+            <strong id="monthly-bar-yearly-savings" class="text-amber-300 font-extrabold">₹0</strong>
+          </span>
+        </div>
+      </div>
+      <button id="monthly-tray-expand-btn" type="button" onclick="openMonthlyDrawer(this)"
+        class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shrink-0 cursor-pointer">
+        Expand / View List
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MONTHLY CHRONIC-CARE SAVINGS DRAWER (WCAG DIALOG) ==================== -->
+  <div id="monthly-tray-drawer" role="dialog" aria-modal="true" aria-labelledby="monthly-drawer-title"
+    class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-slate-900/75 backdrop-blur-xs">
+    <div
+      class="bg-white rounded-t-2xl sm:rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border-2 border-slate-900 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-start justify-between gap-3 shrink-0">
+        <div>
+          <span
+            class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-emerald-600 text-white">
+            Chronic-Care Bundle
+          </span>
+          <h3 id="monthly-drawer-title" class="text-lg sm:text-xl font-extrabold mt-1">
+            Monthly Savings Calculator
+          </h3>
+        </div>
+        <button id="monthly-drawer-close-btn" type="button" onclick="closeMonthlyDrawer()"
+          aria-label="Close monthly savings list"
+          class="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+            stroke-width="2.2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="monthly-drawer-items" class="p-4 sm:p-5 space-y-3 overflow-y-auto flex-1 bg-slate-50"></div>
+
+      <div class="p-4 sm:p-5 bg-white border-t border-slate-300 space-y-3 shrink-0">
+        <div class="grid grid-cols-2 gap-2.5 text-xs sm:text-sm">
+          <div class="p-2.5 rounded-xl bg-slate-100 border border-slate-300">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Branded / Month</p>
+            <p id="monthly-total-branded" class="text-base font-extrabold text-slate-900 mt-0.5">₹0.00</p>
+          </div>
+          <div class="p-2.5 rounded-xl bg-brand-50 border border-brand-300">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-brand-800">Jan Aushadhi / Month</p>
+            <p id="monthly-total-generic" class="text-base font-extrabold text-brand-800 mt-0.5">₹0.00</p>
+          </div>
+        </div>
+
+        <div
+          class="p-3 rounded-xl bg-emerald-100 border border-emerald-300 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-bold text-emerald-950">Est. Monthly Savings</p>
+            <p id="monthly-total-savings" class="text-lg font-extrabold text-emerald-900">₹0.00</p>
+          </div>
+          <div class="text-right">
+            <p class="text-xs font-bold text-emerald-950">Est. Yearly Savings (×12)</p>
+            <p id="monthly-yearly-savings" class="text-lg font-extrabold text-emerald-900">₹0.00</p>
+          </div>
+        </div>
+
+        <div class="text-[11px] text-slate-700 leading-snug space-y-0.5">
+          <p><strong>Note:</strong> Default assumes 30 units/month. Adjust to match your prescribed dose.</p>
+          <p><strong>കുറിപ്പ്:</strong> സാധാരണയായി മാസത്തിൽ 30 എണ്ണം എന്ന കണക്കിലാണ് ഇത്. ഡോക്ടർ നിർദ്ദേശിച്ച
+            അളവിനനുസരിച്ച് മാറ്റുക.</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2">
+          <a id="monthly-wa-link" href="https://wa.me/" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-emerald-700 hover:bg-emerald-800 text-white transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+            </svg>
+            Share on WhatsApp
+          </a>
+          <button type="button" onclick="closeMonthlyDrawer()"
+            class="px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-200 hover:bg-slate-300 text-slate-900 transition cursor-pointer">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== TOAST NOTIFICATION ==================== -->
   <div id="toast" role="status" aria-live="polite"
     class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300">
@@ -1156,7 +1267,7 @@
       {
         id: 'glycomet-gp1',
         brandName: 'Glycomet-GP 1',
-        salt: 'Glimepiride (1mg) + Metformin (500mg)',
+        salt: 'Glimepiride (1mg) + Metformin (500mg) SR',
         releaseType: 'SR',
         safetyTier: 'doctor_approval_required',
         category: 'Diabetes',
@@ -1203,7 +1314,7 @@
           warnings: 'Do NOT use during pregnancy. Avoid potassium supplements without medical advice, and limit NSAID painkillers (Ibuprofen).'
         },
         malayalam: {
-          summary: 'രക്തക്കുഴലുകളെ അയച്ച് ഉയർന്ന രക്തസമ്മർദ്ദം (ബിപി) കുറയ്ക്കാനും ഹൃദയാഘാതം, പക്ഷാഘാതം എന്നിവ തടയാനും സഹായിക്കുന്നു.',
+          summary: 'രക്തക്കുഴലുകൾ വികസിപ്പിച്ച് ഉയർന്ന രക്തസമ്മർദ്ദം (ബിപി) കുറയ്ക്കാനും ഹൃദയാഘാതം, പക്ഷാഘാതം എന്നിവ തടയാനും സഹായിക്കുന്നു.',
           usage: 'എല്ലാ ദിവസവും ഒരേ സമയത്ത് ഭക്ഷണത്തോടൊപ്പമോ അല്ലാതെയോ കഴിക്കുക. ഡോക്ടറുടെ നിർദ്ദേശമില്ലാതെ പെട്ടെന്ന് നിർത്തരുത്.',
           sideEffects: 'പെട്ടെന്ന് എഴുന്നേൽക്കുമ്പോൾ ചെറിയ തലകറക്കം, ക്ഷീണം, അല്ലെങ്കിൽ ചെറിയ നടുവേദന.',
           warnings: 'ഗർഭിണികൾ ഒരിക്കലും ഉപയോഗിക്കരുത്. ഡോക്ടറുടെ ഉപദേശമില്ലാതെ പൊട്ടാസ്യം സപ്ലിമെന്റുകൾ കഴിക്കരുത്. വേദനസംഹാരികൾ (Ibuprofen) പരിമിതപ്പെടുത്തുക.'
@@ -1212,7 +1323,7 @@
       {
         id: 'ecosprin-av-75',
         brandName: 'Ecosprin AV 75',
-        salt: 'Aspirin (75mg) + Atorvastatin (10mg)',
+        salt: 'Aspirin (75mg) + Atorvastatin (10mg) [DR — confirm coating/release on strip label before swapping]',
         releaseType: 'DR',
         safetyTier: 'doctor_approval_required',
         category: 'Cardiac & Cholesterol',
@@ -1233,14 +1344,14 @@
         malayalam: {
           summary: 'രക്തം കട്ടപിടിക്കുന്നത് തടയാനും ചീത്ത കൊളസ്ട്രോൾ കുറച്ച് ഹൃദയാഘാതം, പക്ഷാഘാതം എന്നിവ തടയാനും ഉപയോഗിക്കുന്ന മരുന്ന്.',
           usage: 'ദിവസത്തിൽ ഒരിക്കൽ അത്താഴത്തിന് ശേഷം വെള്ളത്തോടൊപ്പം കഴിക്കുക. ക്യാപ്സ്യൂൾ മുഴുവനായി വിഴുങ്ങുക.',
-          sideEffects: 'ചെറിയ നെഞ്ചെരിച്ചിൽ, വയറ്റിൽ അസ്വസ്ഥത, പേശീവേദന, അല്ലെങ്കിൽ എളുപ്പത്തിൽ രക്തസ്രാവം.',
+          sideEffects: 'ചെറിയ നെഞ്ചെരിച്ചിൽ, വയറ്റിൽ അസ്വസ്ഥത, പേശീവേദന, അല്ലെങ്കിൽ എളുപ്പത്തിൽ നീലപാടുകൾ ഉണ്ടാകുക.',
           warnings: 'വേദനസംഹാരികൾ (Ibuprofen, Diclofenac), മദ്യം എന്നിവയുമായി ഒരുമിച്ച് ഉപയോഗിക്കരുത്. കടുത്ത പേശീവേദന കണ്ടാൽ ഡോക്ടറെ അറിയിക്കുക.'
         }
       },
       {
         id: 'pan-d',
         brandName: 'Pan-D',
-        salt: 'Pantoprazole (40mg) + Domperidone (30mg)',
+        salt: 'Pantoprazole (40mg) + Domperidone (30mg) SR',
         releaseType: 'SR',
         safetyTier: 'doctor_approval_required',
         category: 'Acidity & Gastric',
@@ -1290,7 +1401,7 @@
           summary: 'തൊണ്ട, ടോൺസിൽ, നെഞ്ച്, ചെവി, ചർമ്മം എന്നിവയിലെ ബാക്ടീരിയൽ അണുബാധകൾക്ക് ഉപയോഗിക്കുന്ന ആന്റിബയോട്ടിക്.',
           usage: 'സാധാരണയായി 3 മുതൽ 5 ദിവസം വരെ ദിവസത്തിൽ ഒരിക്കൽ ഒരേ സമയത്ത് കഴിക്കുന്നു. ഭക്ഷണത്തോടൊപ്പമോ അല്ലാതെയോ കഴിക്കാം.',
           sideEffects: 'വയറുവേദന, ഓക്കാനം, ചെറിയ വയറിളക്കം അല്ലെങ്കിൽ തലവേദന.',
-          warnings: 'ഈ മരുന്ന് കഴിച്ച് 2 മണിക്കൂറിനുള്ളിൽ അസിഡിറ്റി സിറപ്പുകൾ (Antacids) കഴിക്കരുത്. കരൾ രോഗമോ ഹൃദയമിടിപ്പ് പ്രശ്നങ്ങളോ ഉള്ളവർ ഡോക്ടറെ അറിയിക്കുക.'
+          warnings: 'ഈ മരുന്ന് കഴിക്കുന്നതിന് 2 മണിക്കൂർ മുമ്പോ ശേഷമോ അസിഡിറ്റി സിറപ്പുകൾ (Antacids) കഴിക്കരുത്. കരൾ രോഗമോ ഹൃദയമിടിപ്പ് പ്രശ്നങ്ങളോ ഉള്ളവർ ഡോക്ടറെ അറിയിക്കുക.'
         }
       },
       {
@@ -1343,10 +1454,10 @@
           warnings: 'Do NOT take with orange, apple, or grapefruit juice (they block absorption). Avoid taking antacids containing aluminum or magnesium within 2 hours.'
         },
         malayalam: {
-          summary: 'ഉറക്കം വരാത്ത അലർജി മരുന്ന്; തുമ്മൽ, മൂക്കൊലിപ്പ്, കണ്ണുകളിലെ ചൊറിച്ചിൽ, ചർമ്മത്തിലെ അലർജി എന്നിവയ്ക്ക് ആശ്വാസം നൽകുന്നു.',
+          summary: 'സാധാരണയായി ഉറക്കം വരുത്താത്ത അലർജി മരുന്ന്; തുമ്മൽ, മൂക്കൊലിപ്പ്, കണ്ണുകളിലെ ചൊറിച്ചിൽ, ചർമ്മത്തിലെ അലർജി എന്നിവയ്ക്ക് ആശ്വാസം നൽകുന്നു.',
           usage: 'ദിവസത്തിൽ ഒരിക്കൽ ഭക്ഷണത്തിന് മുൻപ് വെള്ളത്തോടൊപ്പം കഴിക്കുക.',
           sideEffects: 'പൊതുവെ സുരക്ഷിതമാണ്; അപൂർവ്വമായി ചെറിയ തലവേദനയോ വായ വരണ്ടുപോകലോ ഉണ്ടാകാം.',
-          warnings: 'ഓറഞ്ച്, ആപ്പിൾ, മുന്തിരി ജ്യൂസുകൾക്കൊപ്പം കഴിക്കരുത് (മരുന്നിന്റെ ഫലം കുറയ്ക്കും). അസിഡിറ്റി സിറപ്പുകൾ 2 മണിക്കൂറിനുള്ളിൽ കഴിക്കരുത്.'
+          warnings: 'ഓറഞ്ച്, ആപ്പിൾ, ഗ്രേപ്പ്‌ഫ്രൂട്ട് ജ്യൂസ് എന്നിവയ്ക്കൊപ്പം കഴിക്കരുത് (മരുന്നിന്റെ ഫലം കുറയ്ക്കും). അസിഡിറ്റി സിറപ്പുകൾ 2 മണിക്കൂർ മുമ്പോ ശേഷമോ കഴിക്കരുത്.'
         }
       },
       {
@@ -1385,6 +1496,7 @@
     const STORAGE_KEY_STOCK = 'medibridge_kottayam_stock_v3';
     const STORAGE_KEY_ALERTS = 'medibridge_kottayam_alerts_v3';
     const STORAGE_KEY_PRICES = 'medibridge_kottayam_prices_v3';
+    const STORAGE_KEY_MONTHLY = 'medibridge_kottayam_monthly_v1';
     const STORAGE_KEY_LARGE_TEXT = 'medibridge_kottayam_large_text';
     const STORAGE_KEY_LAST_SYNC = 'medibridge_kottayam_last_sync';
 
@@ -1427,6 +1539,20 @@
     let stockOverrides = loadFromStorage(STORAGE_KEY_STOCK, {});
     let emergencyAlerts = loadFromStorage(STORAGE_KEY_ALERTS, []);
     let priceOverrides = loadFromStorage(STORAGE_KEY_PRICES, {});
+    let monthlyList = sanitizeMonthlyList(loadFromStorage(STORAGE_KEY_MONTHLY, []));
+
+    function sanitizeMonthlyList(raw) {
+      if (!Array.isArray(raw)) return [];
+      const seen = new Set();
+      return raw.reduce((acc, item) => {
+        if (!item || typeof item !== 'object') return acc;
+        if (!MEDICINES.some(m => m.id === item.id) || seen.has(item.id)) return acc;
+        seen.add(item.id);
+        const qty = parseInt(item.qty, 10);
+        acc.push({ id: item.id, qty: Number.isFinite(qty) && qty >= 1 ? Math.min(qty, 360) : 30 });
+        return acc;
+      }, []);
+    }
 
     function loadFromStorage(key, fallback) {
       try {
@@ -2333,7 +2459,210 @@
         savingsWrap.classList.add('hidden');
       }
 
+      renderMonthlyToggleButton(med, brandUnit, genericUnit);
+      renderMonthlyTray();
       renderPharmacySection();
+    }
+
+    function getUnitPrices(med) {
+      const p = getEffectivePrices(med);
+      const brandUnit = (p.brandPackSize > 0 && p.brandPackPrice > 0) ? (p.brandPackPrice / p.brandPackSize) : null;
+      const genericUnit = (p.genericPackSize > 0 && p.genericPackPrice > 0) ? (p.genericPackPrice / p.genericPackSize) : null;
+      return {
+        brandUnit: Number.isFinite(brandUnit) ? brandUnit : null,
+        genericUnit: Number.isFinite(genericUnit) ? genericUnit : null
+      };
+    }
+
+    function renderMonthlyToggleButton(med, brandUnit, genericUnit) {
+      const btn = document.getElementById('monthly-list-toggle-btn');
+      if (!btn) return;
+      const isEn = currentLang === 'en';
+      const hasValidPrices = brandUnit !== null && genericUnit !== null;
+      const inList = monthlyList.some(item => item.id === med.id);
+
+      if (!hasValidPrices) {
+        btn.disabled = true;
+        btn.setAttribute('aria-pressed', 'false');
+        btn.textContent = isEn ? 'Price unavailable' : 'വില ലഭ്യമല്ല (Price unavailable)';
+        btn.className = 'w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-slate-200 text-slate-600 border border-slate-300 cursor-not-allowed flex items-center justify-center gap-2';
+        return;
+      }
+
+      btn.disabled = false;
+      btn.setAttribute('aria-pressed', String(inList));
+      if (inList) {
+        btn.textContent = isEn ? '✓ Added to Monthly List' : '✓ പ്രതിമാസ പട്ടികയിൽ ചേർത്തു';
+        btn.className = 'w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-emerald-700 hover:bg-emerald-800 text-white border-2 border-emerald-700 transition flex items-center justify-center gap-2 cursor-pointer';
+      } else {
+        btn.textContent = isEn ? '+ Add to Monthly List' : '+ പ്രതിമാസ പട്ടികയിലേക്ക് ചേർക്കുക';
+        btn.className = 'w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border-2 border-emerald-600 transition flex items-center justify-center gap-2 cursor-pointer';
+      }
+    }
+
+    window.toggleSelectedInMonthlyList = function () {
+      const med = MEDICINES.find(m => m.id === selectedMedicineId) || MEDICINES[0];
+      const { brandUnit, genericUnit } = getUnitPrices(med);
+      if (brandUnit === null || genericUnit === null) return;
+
+      const idx = monthlyList.findIndex(item => item.id === med.id);
+      if (idx >= 0) {
+        monthlyList.splice(idx, 1);
+        showToast(`${med.brandName} removed from Monthly List.`, 'amber');
+      } else {
+        monthlyList.push({ id: med.id, qty: 30 });
+        showToast(`${med.brandName} added to Monthly List (30/mo).`, 'emerald');
+      }
+      saveToStorage(STORAGE_KEY_MONTHLY, monthlyList);
+      renderSelectedMedicine();
+    };
+
+    window.setMonthlyQty = function (medId, qty) {
+      const item = monthlyList.find(x => x.id === medId);
+      if (!item) return;
+      const parsed = parseInt(qty, 10);
+      item.qty = Number.isFinite(parsed) ? Math.max(1, Math.min(360, parsed)) : 30;
+      saveToStorage(STORAGE_KEY_MONTHLY, monthlyList);
+      renderMonthlyTray();
+    };
+
+    window.stepMonthlyQty = function (medId, delta) {
+      const item = monthlyList.find(x => x.id === medId);
+      if (!item) return;
+      window.setMonthlyQty(medId, item.qty + delta);
+    };
+
+    window.removeFromMonthlyList = function (medId) {
+      monthlyList = monthlyList.filter(x => x.id !== medId);
+      saveToStorage(STORAGE_KEY_MONTHLY, monthlyList);
+      if (monthlyList.length === 0) window.closeMonthlyDrawer();
+      renderSelectedMedicine();
+    };
+
+    window.openMonthlyDrawer = function (triggerEl = null) {
+      if (monthlyList.length === 0) return;
+      lastModalTrigger = triggerEl || document.activeElement;
+      renderMonthlyTray();
+      const drawer = document.getElementById('monthly-tray-drawer');
+      drawer.classList.remove('hidden');
+      const closeBtn = document.getElementById('monthly-drawer-close-btn');
+      if (closeBtn) closeBtn.focus();
+    };
+
+    window.closeMonthlyDrawer = function () {
+      const drawer = document.getElementById('monthly-tray-drawer');
+      if (!drawer || drawer.classList.contains('hidden')) return;
+      drawer.classList.add('hidden');
+      if (lastModalTrigger && typeof lastModalTrigger.focus === 'function') lastModalTrigger.focus();
+    };
+
+    function renderMonthlyTray() {
+      const bar = document.getElementById('monthly-tray-bar');
+      const footer = document.getElementById('app-footer');
+      const toast = document.getElementById('toast');
+      const isPatientView = !document.getElementById('view-patient').classList.contains('hidden');
+
+      if (!bar) return;
+      if (monthlyList.length === 0 || !isPatientView) {
+        bar.classList.add('hidden');
+        if (footer) footer.classList.remove('pb-24');
+        if (toast) {
+          toast.classList.add('bottom-5');
+          toast.classList.remove('bottom-24');
+        }
+        return;
+      }
+
+      let totalBranded = 0;
+      let totalGeneric = 0;
+      const itemsHtml = [];
+      const waLines = ['MediBridge Monthly Chronic-Care Savings Estimate:'];
+
+      monthlyList.forEach(entry => {
+        const med = MEDICINES.find(m => m.id === entry.id);
+        if (!med) return;
+        const { brandUnit, genericUnit } = getUnitPrices(med);
+        const hasPrices = brandUnit !== null && genericUnit !== null;
+        const mBrand = hasPrices ? brandUnit * entry.qty : 0;
+        const mGeneric = hasPrices ? genericUnit * entry.qty : 0;
+        const mSavings = Math.max(0, mBrand - mGeneric);
+        totalBranded += mBrand;
+        totalGeneric += mGeneric;
+
+        const presetBtns = [15, 30, 60].map(preset => {
+          const active = entry.qty === preset;
+          return `<button type="button" onclick="setMonthlyQty('${escapeHtml(med.id)}', ${preset})"
+            class="px-2 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer ${active ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-100'}">${preset}</button>`;
+        }).join('');
+
+        itemsHtml.push(`
+          <div class="p-3.5 rounded-xl bg-white border border-slate-300 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h4 class="text-sm font-extrabold text-slate-900">${escapeHtml(med.brandName)}</h4>
+                <p class="text-xs text-slate-600 break-words">${escapeHtml(med.salt)}</p>
+              </div>
+              <button type="button" onclick="removeFromMonthlyList('${escapeHtml(med.id)}')"
+                aria-label="Remove ${escapeHtml(med.brandName)} from monthly list"
+                class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-800 font-extrabold text-base flex items-center justify-center shrink-0 cursor-pointer">
+                ×
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" onclick="stepMonthlyQty('${escapeHtml(med.id)}', -5)" aria-label="Decrease monthly units for ${escapeHtml(med.brandName)}"
+                  class="w-7 h-7 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-900 font-extrabold text-sm cursor-pointer">−</button>
+                <span class="px-2 text-xs font-extrabold text-slate-900 min-w-[4.5rem] text-center">${entry.qty} / mo</span>
+                <button type="button" onclick="stepMonthlyQty('${escapeHtml(med.id)}', 5)" aria-label="Increase monthly units for ${escapeHtml(med.brandName)}"
+                  class="w-7 h-7 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-900 font-extrabold text-sm cursor-pointer">+</button>
+                <span class="text-slate-300 mx-0.5">|</span>
+                ${presetBtns}
+              </div>
+              <div class="text-right">
+                ${hasPrices
+            ? `<p class="text-xs font-extrabold text-emerald-800">Save ₹${mSavings.toFixed(2)}/mo</p>
+                     <p class="text-[11px] text-slate-600">₹${mBrand.toFixed(0)} → ₹${mGeneric.toFixed(0)}</p>`
+            : `<p class="text-xs font-bold text-slate-500">Price unavailable</p>`
+          }
+              </div>
+            </div>
+          </div>
+        `);
+
+        if (hasPrices) {
+          waLines.push(`• ${med.brandName} (${med.salt}) — ${entry.qty} units/mo: Brand ₹${mBrand.toFixed(0)} vs Generic ₹${mGeneric.toFixed(0)} (Save ₹${mSavings.toFixed(0)}/mo)`);
+        } else {
+          waLines.push(`• ${med.brandName} (${med.salt}) — ${entry.qty} units/mo`);
+        }
+      });
+
+      const totalSavings = Math.max(0, totalBranded - totalGeneric);
+      const yearlySavings = totalSavings * 12;
+      const isEn = currentLang === 'en';
+
+      document.getElementById('monthly-bar-count').textContent = isEn
+        ? `${monthlyList.length} ${monthlyList.length === 1 ? 'Med' : 'Meds'}`
+        : `${monthlyList.length} മരുന്ന്`;
+      document.getElementById('monthly-bar-monthly-savings').textContent = `₹${Math.round(totalSavings).toLocaleString('en-IN')}`;
+      document.getElementById('monthly-bar-yearly-savings').textContent = `₹${Math.round(yearlySavings).toLocaleString('en-IN')}`;
+      document.getElementById('monthly-tray-expand-btn').textContent = isEn ? 'Expand / View List' : 'പട്ടിക കാണുക';
+
+      document.getElementById('monthly-drawer-items').innerHTML = itemsHtml.join('');
+      document.getElementById('monthly-total-branded').textContent = `₹${totalBranded.toFixed(2)}`;
+      document.getElementById('monthly-total-generic').textContent = `₹${totalGeneric.toFixed(2)}`;
+      document.getElementById('monthly-total-savings').textContent = `₹${totalSavings.toFixed(2)}`;
+      document.getElementById('monthly-yearly-savings').textContent = `₹${yearlySavings.toFixed(2)}`;
+
+      waLines.push(`Total Est. Monthly Savings: ₹${totalSavings.toFixed(0)}`);
+      waLines.push(`Total Est. Yearly Savings: ₹${yearlySavings.toFixed(0)}`);
+      document.getElementById('monthly-wa-link').href = `https://wa.me/?text=${encodeURIComponent(waLines.join('\n'))}`;
+
+      bar.classList.remove('hidden');
+      if (footer) footer.classList.add('pb-24');
+      if (toast) {
+        toast.classList.remove('bottom-5');
+        toast.classList.add('bottom-24');
+      }
     }
 
     window.saveVerifiedPrices = async function (event) {
@@ -2742,6 +3071,8 @@
         renderSelectedMedicine();
         if (locatorViewMode === 'map' && map) setTimeout(() => map.invalidateSize(), 120);
       } else {
+        window.closeMonthlyDrawer();
+        renderMonthlyTray();
         updatePortalAuthUI();
       }
     };
@@ -2762,6 +3093,8 @@
         window.closeFulfillModal();
       } else if (!document.getElementById('doctor-verify-modal').classList.contains('hidden')) {
         window.closeDoctorVerifyModal();
+      } else if (!document.getElementById('monthly-tray-drawer').classList.contains('hidden')) {
+        window.closeMonthlyDrawer();
       }
     });
 
@@ -2777,6 +3110,9 @@
         if (assignedPharmacyId) renderPortalAlerts();
       } else if (e.key === STORAGE_KEY_PRICES) {
         priceOverrides = loadFromStorage(STORAGE_KEY_PRICES, {});
+        renderSelectedMedicine();
+      } else if (e.key === STORAGE_KEY_MONTHLY) {
+        monthlyList = sanitizeMonthlyList(loadFromStorage(STORAGE_KEY_MONTHLY, []));
         renderSelectedMedicine();
       }
     });
