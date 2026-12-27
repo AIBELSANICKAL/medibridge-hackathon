@@ -1,0 +1,122 @@
+/* MediBridge Kottayam — Custom Styles & Accessibility Overrides */
+
+:root {
+  --brand-primary: #0f766e;
+  --brand-primary-dark: #115e59;
+  --brand-accent: #0d9488;
+  --surface-bg: #f8fafc;
+  --ink-primary: #0f172a;
+  --ink-secondary: #334155;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+/* Accessible Large Text Toggle (persisted) */
+html.large-text {
+  font-size: 19.5px;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Malayalam", sans-serif;
+  background-color: var(--surface-bg);
+  color: var(--ink-primary);
+}
+
+/* Skip to content link */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 1rem;
+  z-index: 9999;
+  background: #0f172a;
+  color: #ffffff;
+  padding: 0.65rem 1.1rem;
+  border-radius: 0.5rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+  top: 0.75rem;
+  outline: 3px solid #f59e0b;
+  outline-offset: 2px;
+}
+
+/* High-contrast keyboard focus ring */
+:focus-visible {
+  outline: 3px solid #0f766e;
+  outline-offset: 2px;
+}
+
+/* Search suggestion dropdown active item */
+.combo-option[aria-selected="true"] {
+  background-color: #ccfbf1;
+  color: #134e4a;
+  font-weight: 600;
+}
+
+/* Stock Status Badges (WCAG AA+ contrast) */
+.badge-in-stock {
+  background-color: #dcfce7;
+  color: #14532d;
+  border: 1px solid #86efac;
+}
+
+.badge-low-stock {
+  background-color: #fef3c7;
+  color: #78350f;
+  border: 1px solid #fcd34d;
+}
+
+.badge-out-of-stock {
+  background-color: #fee2e2;
+  color: #7f1d1d;
+  border: 1px solid #fca5a5;
+}
+
+.badge-unknown {
+  background-color: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+
+/* Leaflet map container */
+#pharmacyMap {
+  height: 330px;
+  width: 100%;
+  border-radius: 0.75rem;
+  z-index: 1;
+}
+
+/* Radar SVG pulse */
+@keyframes radarPulse {
+  0% { r: 6; opacity: 0.85; }
+  100% { r: 22; opacity: 0; }
+}
+
+.radar-pulse {
+  animation: radarPulse 2.4s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radar-pulse {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Custom subtle scrollbar */
+.thin-scroll::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 9999px;
+}

@@ -1,0 +1,55 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isRegisteredPharmacy() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/pharmacyUsers/$(request.auth.uid));
+    }
+
+    function assignedPharmacyId() {
+      return get(/databases/$(database)/documents/pharmacyUsers/$(request.auth.uid)).data.pharmacyId;
+    }
+
+    // Maps Firebase Auth UID -> pharmacyId (managed via Firebase Console / Admin SDK only)
+    match /pharmacyUsers/{uid} {
+      allow read: if isSignedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Public can view pharmacy stock; only the matching pharmacy account can update its own stock
+    match /pharmacies/{pharmacyId} {
+      allow read: if true;
+      allow create, update: if isRegisteredPharmacy()
+        && assignedPharmacyId() == pharmacyId
+        && request.resource.data.keys().hasOnly(['stock', 'updatedAt', 'updatedBy']);
+      allow delete: if false;
+    }
+
+    // Patients can submit alerts; ONLY signed-in registered pharmacies can read or fulfill them
+    match /emergencyAlerts/{alertId} {
+      allow create: if request.resource.data.medicineId is string
+        && request.resource.data.medicineName is string
+        && request.resource.data.patientName is string
+        && request.resource.data.patientName.size() > 0
+        && request.resource.data.patientName.size() <= 100
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() >= 7
+        && request.resource.data.phone.size() <= 20
+        && request.resource.data.town is string
+        && request.resource.data.status == 'open';
+
+      allow read: if isRegisteredPharmacy();
+
+      allow update: if isRegisteredPharmacy()
+        && request.resource.data.status == 'fulfilled'
+        && request.resource.data.fulfilledByPharmacyId == assignedPharmacyId();
+
+      allow delete: if false;
+    }
+  }
+}
