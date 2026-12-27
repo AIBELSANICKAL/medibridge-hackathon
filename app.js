@@ -182,6 +182,20 @@ function getSortedPharmacies() {
     .sort((a, b) => a.distanceKm - b.distanceKm);
 }
 
+function resolveAssignedPharmacyId(rawId) {
+  if (!rawId) return null;
+  const match = state.pharmacies.find((p) => p.id === rawId) || BUILT_IN_PHARMACIES.find((p) => p.id === rawId);
+  if (match) return match.id;
+  const fallback = BUILT_IN_PHARMACIES[0];
+  if (fallback) {
+    console.warn(
+      `[MediBridge] Firestore pharmacyId "${rawId}" does not match any ID in data.js (expected e.g. "${fallback.id}"). Falling back to first curated pharmacy: "${fallback.id}" (${fallback.name}).`
+    );
+    return fallback.id;
+  }
+  return null;
+}
+
 // ==================== FIREBASE V10 SETUP ====================
 async function initFirebaseIfConfigured() {
   if (!isFirebaseConfigured()) {
@@ -261,8 +275,9 @@ async function initFirebaseIfConfigured() {
             fsMod.doc(state.fbDb, "pharmacyUsers", user.uid)
           );
           if (mapDoc.exists() && mapDoc.data().pharmacyId) {
-            state.assignedPharmacyId = mapDoc.data().pharmacyId;
-            state.selectedPortalPharmacyId = state.assignedPharmacyId;
+            const resolvedId = resolveAssignedPharmacyId(mapDoc.data().pharmacyId);
+            state.assignedPharmacyId = resolvedId;
+            state.selectedPortalPharmacyId = resolvedId || "";
             subscribeToFirestoreAlerts();
           } else {
             showToast("Account signed in, but no pharmacyUsers/{uid} mapping found.");
@@ -274,6 +289,7 @@ async function initFirebaseIfConfigured() {
 
       updateSyncStatusUI();
       renderPortal();
+      updateAlertBadge();
     });
 
     updateSyncStatusUI();
@@ -1243,12 +1259,9 @@ function renderPortalDropdown() {
 
   const sorted = getSortedPharmacies();
   const lockedToAssigned = Boolean(state.authUser && state.assignedPharmacyId && isLiveFirebaseActive());
+  const targetId = lockedToAssigned ? resolveAssignedPharmacyId(state.assignedPharmacyId) : state.selectedPortalPharmacyId;
 
-  if (lockedToAssigned) {
-    state.selectedPortalPharmacyId = state.assignedPharmacyId;
-  }
-
-  const prevValue = state.selectedPortalPharmacyId;
+  // Populate options BEFORE setting selected value
   select.innerHTML = "";
 
   if (!lockedToAssigned) {
@@ -1259,7 +1272,7 @@ function renderPortalDropdown() {
   }
 
   sorted.forEach((p) => {
-    if (lockedToAssigned && p.id !== state.assignedPharmacyId) return;
+    if (lockedToAssigned && p.id !== targetId) return;
     const opt = document.createElement("option");
     opt.value = p.id;
     opt.textContent = `${p.name} (${p.distanceKm.toFixed(1)} km — ${p.town})`;
@@ -1268,8 +1281,9 @@ function renderPortalDropdown() {
 
   select.disabled = lockedToAssigned;
 
-  if (prevValue && [...select.options].some((o) => o.value === prevValue)) {
-    select.value = prevValue;
+  if (targetId && [...select.options].some((o) => o.value === targetId)) {
+    select.value = targetId;
+    state.selectedPortalPharmacyId = targetId;
   } else if (lockedToAssigned && select.options.length) {
     select.selectedIndex = 0;
     state.selectedPortalPharmacyId = select.value;
