@@ -46,44 +46,20 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
+  // Only intercept same-origin GET requests; let external origins (Firebase, fonts, CDNs, maps) pass through
+  if (url.origin !== self.location.origin) return;
 
-  // Never cache map tiles or live APIs
-  if (BYPASS_HOSTS.some((host) => url.hostname.includes(host))) {
-    event.respondWith(fetch(req));
-    return;
-  }
-
-  // Same-origin app shell & data.js: cache-first, update in background
-  if (url.origin === self.location.origin) {
-    event.respondWith(
-      caches.match(req).then((cached) => {
-        const networkFetch = fetch(req)
-          .then((res) => {
-            if (res && res.status === 200) {
-              const copy = res.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-            }
-            return res;
-          })
-          .catch(() => cached);
-        return cached || networkFetch;
-      })
-    );
-    return;
-  }
-
-  // External static CDN scripts/CSS (Tailwind, Leaflet): stale-while-revalidate
   event.respondWith(
     caches.match(req).then((cached) => {
       const networkFetch = fetch(req)
         .then((res) => {
-          if (res && (res.status === 200 || res.type === 'opaque')) {
+          if (res && res.status === 200) {
             const copy = res.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
           }
           return res;
         })
-        .catch(() => cached);
+        .catch(() => cached || caches.match(req).then((hit) => hit || Response.error()));
       return cached || networkFetch;
     })
   );

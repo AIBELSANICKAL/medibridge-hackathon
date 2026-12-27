@@ -120,3 +120,25 @@ body {
   background-color: #cbd5e1;
   border-radius: 9999px;
 }
+
+/* Clinical release-type pill badges */
+.badge-release-ir {
+  background-color: #e2e8f0;
+  color: #1e293b;
+  border: 1px solid #cbd5e1;
+}
+
+.badge-release-mr {
+  background-color: #e0e7ff;
+  color: #312e81;
+  border: 1px solid #a5b4fc;
+}
+
+/* Keep footer & toast clear of sticky Monthly Savings bar when visible */
+body.has-monthly-bar footer {
+  padding-bottom: 5.5rem;
+}
+
+body.has-monthly-bar #toast {
+  bottom: 5.5rem;
+}

@@ -186,9 +186,12 @@
       <!-- PILLAR 1: UNDERSTAND IT -->
       <article class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5" aria-labelledby="understandHeading">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
-          <div>
-            <span class="text-xs font-extrabold uppercase tracking-wider text-teal-800">Step 1 • Accessibility</span>
-            <h3 id="understandHeading" class="text-xl font-extrabold text-slate-900">Understand It</h3>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-teal-800">Step 1 • Accessibility</span>
+              <h3 id="understandHeading" class="text-xl font-extrabold text-slate-900">Understand It</h3>
+            </div>
+            <span id="understandReleaseBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold badge-release-ir">IR</span>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
@@ -211,22 +214,18 @@
                 മലയാളം
               </button>
             </div>
-
-            <!-- Voice Playback Button -->
-            <button
-              id="btnSpeak"
-              type="button"
-              aria-label="Listen to medicine information aloud"
-              class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold inline-flex items-center gap-1.5 transition"
-            >
-              <span id="speakIcon" aria-hidden="true">🔊</span>
-              <span id="speakLabel">Listen</span>
-            </button>
           </div>
         </div>
 
-        <!-- Malayalam Voice Missing Notice -->
-        <div id="voiceNotice" role="status" aria-live="polite" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-sm font-medium"></div>
+        <!-- Clinical Safety Guardrail Banner (shown when safetyTier === 'doctor_approval_required') -->
+        <div id="safetyTierBanner" role="alert" class="hidden mt-3 p-3.5 rounded-xl bg-amber-100 border-2 border-amber-400 text-amber-950 space-y-1">
+          <p class="text-xs sm:text-sm font-extrabold">
+            Doctor / Pharmacist Approval Required: Do not switch this medicine without doctor or pharmacist confirmation.
+          </p>
+          <p class="text-xs font-semibold text-amber-900 leading-relaxed">
+            ഡോക്ടറുടെ / ഫാർമസിസ്റ്റിന്റെ അനുമതി ആവശ്യമാണ്: ഡോക്ടറോടോ ഫാർമസിസ്റ്റിനോടോ ചോദിക്കാതെ ഈ മരുന്ന് മാറ്റരുത്.
+          </p>
+        </div>
 
         <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
@@ -251,15 +250,18 @@
       <!-- PILLAR 2: AFFORD IT (PER-UNIT PRICING) -->
       <article class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5" aria-labelledby="affordHeading">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
-          <div>
-            <span class="text-xs font-extrabold uppercase tracking-wider text-teal-800">Step 2 • Per-Unit Comparison</span>
-            <h3 id="affordHeading" class="text-xl font-extrabold text-slate-900">Afford It (Generic vs. Branded)</h3>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-teal-800">Step 2 • Per-Unit Comparison</span>
+              <h3 id="affordHeading" class="text-xl font-extrabold text-slate-900">Afford It (Generic vs. Branded)</h3>
+            </div>
+            <span id="affordReleaseBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold badge-release-ir">IR</span>
           </div>
           <div id="savingsBadge" class="hidden px-3.5 py-1.5 rounded-full bg-emerald-100 border border-emerald-400 text-emerald-950 text-sm font-extrabold"></div>
         </div>
 
         <p class="mt-3 text-xs text-slate-700">
-          Prices are compared <strong>per <span id="priceUnitName">tablet</span></strong> so different strip sizes stay fair. Brand pack sizes and MRPs are left blank until verified from a physical strip.
+          Prices are compared <strong>per <span id="priceUnitName">tablet</span></strong> so different strip sizes stay fair. Indicative / Est. MRPs shown — confirm at pharmacy.
         </p>
 
         <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -286,34 +288,24 @@
           </div>
         </div>
 
-        <!-- Inline Verify & Fill Form -->
-        <details class="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-          <summary class="cursor-pointer text-sm font-bold text-teal-900">
-            Verify &amp; Edit Local Pack Size / MRP (Saved in Browser)
-          </summary>
-          <form id="priceVerifyForm" class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label for="inputBrandPackSize" class="block text-xs font-bold text-slate-700 mb-1">Brand Pack Size (units)</label>
-              <input id="inputBrandPackSize" type="number" min="1" step="1" placeholder="e.g., 10" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm" />
-            </div>
-            <div>
-              <label for="inputBrandPackPrice" class="block text-xs font-bold text-slate-700 mb-1">Brand Pack MRP (₹)</label>
-              <input id="inputBrandPackPrice" type="number" min="0.1" step="0.01" placeholder="Verify on strip" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm" />
-            </div>
-            <div>
-              <label for="inputGenericPackPrice" class="block text-xs font-bold text-slate-700 mb-1">Generic Pack MRP (₹)</label>
-              <input id="inputGenericPackPrice" type="number" min="0.1" step="0.01" placeholder="Verify PMBI MRP" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm" />
-            </div>
-            <div class="sm:col-span-3 flex flex-wrap gap-2 pt-1">
-              <button type="submit" class="px-4 py-2 rounded-lg bg-teal-800 hover:bg-teal-900 text-white text-xs font-bold">
-                Save Verified Prices
-              </button>
-              <button type="button" id="btnResetPrices" class="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 text-xs font-bold">
-                Reset This Medicine
-              </button>
-            </div>
-          </form>
-        </details>
+        <!-- Action Buttons: Monthly List & Doctor/Pharmacist Verification -->
+        <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button
+            id="btnMonthlyToggle"
+            type="button"
+            aria-pressed="false"
+            class="w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border-2 border-emerald-600 transition flex items-center justify-center gap-2"
+          >
+            + Add to Monthly List
+          </button>
+          <button
+            id="btnShowDoctor"
+            type="button"
+            class="w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white transition flex items-center justify-center gap-2 shadow-sm"
+          >
+            Show Doctor / Pharmacist
+          </button>
+        </div>
       </article>
 
       <!-- PILLAR 3: FIND IT (KOTTAYAM PHARMACY STOCK LOCATOR) -->
@@ -492,6 +484,48 @@
           </p>
           <div id="portalAlertsList" class="mt-4 space-y-3"></div>
         </div>
+
+        <!-- Verified Medicine Pack MRPs & Sizes Editor (Visible ONLY in signed-in Portal) -->
+        <div id="portalPriceEditor" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="border-b border-slate-200 pb-3">
+            <h3 class="text-lg font-extrabold text-slate-900">Verified Medicine Pack MRPs &amp; Sizes</h3>
+            <p class="text-xs text-slate-600 mt-0.5">
+              Update brand and generic pack sizes and MRPs. Syncs to Firestore (when live) or saves locally, updating Patient View &amp; Monthly Savings immediately.
+            </p>
+          </div>
+          <form id="portalPriceForm" class="space-y-4">
+            <div>
+              <label for="portalPriceMedSelect" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Select Medicine</label>
+              <select id="portalPriceMedSelect" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 bg-white text-sm font-semibold text-slate-900"></select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="portalBrandPackSize" class="block text-xs font-bold text-slate-700 mb-1">Brand Pack Size (units)</label>
+                <input id="portalBrandPackSize" type="number" min="1" step="1" required placeholder="e.g., 10" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+              </div>
+              <div>
+                <label for="portalBrandPackPrice" class="block text-xs font-bold text-slate-700 mb-1">Brand Pack MRP (₹)</label>
+                <input id="portalBrandPackPrice" type="number" min="0.1" step="0.01" required placeholder="e.g., 223" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+              </div>
+              <div>
+                <label for="portalGenericPackSize" class="block text-xs font-bold text-slate-700 mb-1">Generic Pack Size (units)</label>
+                <input id="portalGenericPackSize" type="number" min="1" step="1" required placeholder="e.g., 6" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+              </div>
+              <div>
+                <label for="portalGenericPackPrice" class="block text-xs font-bold text-slate-700 mb-1">Generic Pack MRP (₹)</label>
+                <input id="portalGenericPackPrice" type="number" min="0.1" step="0.01" required placeholder="e.g., 54" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="submit" class="px-4 py-2.5 rounded-xl bg-teal-800 hover:bg-teal-900 text-white text-xs sm:text-sm font-bold">
+                Save Verified Prices
+              </button>
+              <button type="button" id="btnResetPrices" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 text-xs sm:text-sm font-bold">
+                Reset This Medicine
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
     </section>
   </main>
@@ -578,6 +612,137 @@
         <button id="btnConfirmFulfill" type="button" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">
           Confirm &amp; Mark Available
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SHOW DOCTOR / PHARMACIST VERIFICATION MODAL ==================== -->
+  <div id="doctorVerifyModal" role="dialog" aria-modal="true" aria-labelledby="doctorVerifyModalTitle" class="hidden fixed inset-0 z-50 bg-slate-950/75 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 border-2 border-slate-900 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-slate-900 text-white">
+            Doctor / Pharmacist Verification
+          </span>
+          <h3 id="doctorVerifyModalTitle" class="text-xl font-extrabold text-slate-900 mt-1.5">
+            Salt-Matched Generic Check
+          </h3>
+        </div>
+        <button id="btnCloseDoctorModal" type="button" aria-label="Close verification dialog" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-900 font-black">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-300 space-y-2.5">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Prescribed Brand</p>
+          <p id="dvBrandName" class="text-lg font-extrabold text-slate-900"></p>
+        </div>
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Generic Salt Composition &amp; Strength</p>
+          <p id="dvSaltName" class="text-sm font-bold text-slate-900"></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <span id="dvReleaseBadge" class="px-3 py-1 rounded-full text-xs font-extrabold badge-release-ir"></span>
+          <span id="dvSafetyBadge" class="px-3 py-1 rounded-full text-xs font-extrabold"></span>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-xl bg-teal-50 border-2 border-teal-700 space-y-2">
+        <p class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">
+          "Can this prescription be safely filled with this salt-matched generic equivalent?"
+        </p>
+        <p class="text-xs sm:text-sm font-bold text-slate-800 leading-relaxed">
+          "ഈ കുറിപ്പടിയിലെ മരുന്നിന് പകരമായി ഇതേ രാസഘടനയുള്ള (salt-matched) ജനറിക് മരുന്ന് സുരക്ഷിതമായി നൽകാമോ?"
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5 pt-1">
+        <a id="doctorVerifyWaLink" href="https://wa.me/" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-emerald-700 hover:bg-emerald-800 text-white transition">
+          Share via WhatsApp
+        </a>
+        <button id="btnCloseDoctorModalFooter" type="button" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-200 hover:bg-slate-300 text-slate-900 transition">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MONTHLY CHRONIC-CARE SAVINGS STICKY BAR ==================== -->
+  <div id="monthlyTrayBar" role="region" aria-label="Monthly chronic-care savings summary" class="hidden fixed bottom-0 inset-x-0 z-30 bg-slate-900 text-white border-t-2 border-emerald-400 shadow-2xl">
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 min-w-0">
+        <span id="monthlyBarCount" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-600 text-white shrink-0">0 Meds</span>
+        <div class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-xs sm:text-sm">
+          <span>
+            <span class="text-slate-300 font-medium">Est. Monthly:</span>
+            <strong id="monthlyBarMonthlySavings" class="text-emerald-300 font-extrabold">₹0</strong>
+          </span>
+          <span>
+            <span class="text-slate-300 font-medium">Est. Yearly:</span>
+            <strong id="monthlyBarYearlySavings" class="text-amber-300 font-extrabold">₹0</strong>
+          </span>
+        </div>
+      </div>
+      <button id="btnMonthlyExpand" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shrink-0">
+        Expand / View List
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MONTHLY CHRONIC-CARE SAVINGS DRAWER ==================== -->
+  <div id="monthlyTrayDrawer" role="dialog" aria-modal="true" aria-labelledby="monthlyDrawerTitle" class="hidden fixed inset-0 z-50 bg-slate-950/75 flex items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border-2 border-slate-900 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-start justify-between gap-3 shrink-0">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-emerald-600 text-white">Chronic-Care Bundle</span>
+          <h3 id="monthlyDrawerTitle" class="text-lg sm:text-xl font-extrabold mt-1">Monthly Savings Calculator</h3>
+        </div>
+        <button id="btnCloseMonthlyDrawer" type="button" aria-label="Close monthly savings list" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-black">
+          ✕
+        </button>
+      </div>
+
+      <div id="monthlyDrawerItems" class="p-4 sm:p-5 space-y-3 overflow-y-auto flex-1 bg-slate-50 thin-scroll"></div>
+
+      <div class="p-4 sm:p-5 bg-white border-t border-slate-300 space-y-3 shrink-0">
+        <div class="grid grid-cols-2 gap-2.5 text-xs sm:text-sm">
+          <div class="p-2.5 rounded-xl bg-slate-100 border border-slate-300">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Branded / Month</p>
+            <p id="monthlyTotalBranded" class="text-base font-extrabold text-slate-900 mt-0.5">₹0.00</p>
+          </div>
+          <div class="p-2.5 rounded-xl bg-teal-50 border border-teal-300">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-teal-800">Jan Aushadhi / Month</p>
+            <p id="monthlyTotalGeneric" class="text-base font-extrabold text-teal-800 mt-0.5">₹0.00</p>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-emerald-100 border border-emerald-300 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-bold text-emerald-950">Est. Monthly Savings</p>
+            <p id="monthlyTotalSavings" class="text-lg font-extrabold text-emerald-900">₹0.00</p>
+          </div>
+          <div class="text-right">
+            <p class="text-xs font-bold text-emerald-950">Est. Yearly Savings (×12)</p>
+            <p id="monthlyYearlySavings" class="text-lg font-extrabold text-emerald-900">₹0.00</p>
+          </div>
+        </div>
+
+        <div class="text-[11px] text-slate-700 leading-snug space-y-0.5">
+          <p><strong>Note:</strong> Default assumes 30 units/month. Adjust to match your prescribed dose.</p>
+          <p><strong>കുറിപ്പ്:</strong> സാധാരണയായി മാസത്തിൽ 30 എണ്ണം എന്ന കണക്കിലാണ് ഇത്. ഡോക്ടർ നിർദ്ദേശിച്ച അളവിനനുസരിച്ച് മാറ്റുക.</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2">
+          <a id="monthlyWaLink" href="https://wa.me/" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-emerald-700 hover:bg-emerald-800 text-white transition">
+            Share on WhatsApp
+          </a>
+          <button id="btnCloseMonthlyDrawerFooter" type="button" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-200 hover:bg-slate-300 text-slate-900 transition">
+            Close
+          </button>
+        </div>
       </div>
     </div>
   </div>

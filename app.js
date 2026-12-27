@@ -6,6 +6,7 @@ const STORAGE_KEYS = {
   STOCK: "medibridge_stock_overrides_v2",
   ALERTS: "medibridge_alerts_v2",
   PRICES: "medibridge_verified_prices_v2",
+  MONTHLY: "medibridge_monthly_list_v1",
   LARGE_TEXT: "medibridge_large_text_v1"
 };
 
@@ -33,11 +34,9 @@ const state = {
   stockOverrides: loadJson(STORAGE_KEYS.STOCK, {}),
   alerts: loadJson(STORAGE_KEYS.ALERTS, []),
   priceOverrides: loadJson(STORAGE_KEYS.PRICES, {}),
+  monthlyList: [],
   // Offline & PWA
   simulatedOffline: false,
-  // Voice
-  voices: [],
-  isSpeaking: false,
   // Combobox keyboard nav
   searchMatches: [],
   activeComboIndex: -1,
@@ -183,6 +182,20 @@ function getSortedPharmacies() {
     .sort((a, b) => a.distanceKm - b.distanceKm);
 }
 
+function resolveAssignedPharmacyId(rawId) {
+  if (!rawId) return null;
+  const match = state.pharmacies.find((p) => p.id === rawId) || BUILT_IN_PHARMACIES.find((p) => p.id === rawId);
+  if (match) return match.id;
+  const fallback = BUILT_IN_PHARMACIES[0];
+  if (fallback) {
+    console.warn(
+      `[MediBridge] Firestore pharmacyId "${rawId}" does not match any ID in data.js (expected e.g. "${fallback.id}"). Falling back to first curated pharmacy: "${fallback.id}" (${fallback.name}).`
+    );
+    return fallback.id;
+  }
+  return null;
+}
+
 // ==================== FIREBASE V10 SETUP ====================
 async function initFirebaseIfConfigured() {
   if (!isFirebaseConfigured()) {
@@ -223,6 +236,29 @@ async function initFirebaseIfConfigured() {
       }
     );
 
+    // Live verified medicine prices listener
+    fsMod.onSnapshot(
+      fsMod.collection(state.fbDb, "medicinePrices"),
+      (snap) => {
+        const mergedPrices = { ...state.priceOverrides };
+        snap.forEach((docSnap) => {
+          const d = docSnap.data();
+          if (d && typeof d === "object") {
+            mergedPrices[docSnap.id] = {
+              brandPackSize: Number.isFinite(Number(d.brandPackSize)) ? Number(d.brandPackSize) : null,
+              brandPackPrice: Number.isFinite(Number(d.brandPackPrice)) ? Number(d.brandPackPrice) : null,
+              genericPackSize: Number.isFinite(Number(d.genericPackSize)) ? Number(d.genericPackSize) : null,
+              genericPackPrice: Number.isFinite(Number(d.genericPackPrice)) ? Number(d.genericPackPrice) : null
+            };
+          }
+        });
+        state.priceOverrides = mergedPrices;
+        saveJson(STORAGE_KEYS.PRICES, mergedPrices);
+        renderAll();
+      },
+      () => {}
+    );
+
     // Auth state listener
     authMod.onAuthStateChanged(state.fbAuth, async (user) => {
       state.authUser = user;
@@ -239,8 +275,9 @@ async function initFirebaseIfConfigured() {
             fsMod.doc(state.fbDb, "pharmacyUsers", user.uid)
           );
           if (mapDoc.exists() && mapDoc.data().pharmacyId) {
-            state.assignedPharmacyId = mapDoc.data().pharmacyId;
-            state.selectedPortalPharmacyId = state.assignedPharmacyId;
+            const resolvedId = resolveAssignedPharmacyId(mapDoc.data().pharmacyId);
+            state.assignedPharmacyId = resolvedId;
+            state.selectedPortalPharmacyId = resolvedId || "";
             subscribeToFirestoreAlerts();
           } else {
             showToast("Account signed in, but no pharmacyUsers/{uid} mapping found.");
@@ -252,6 +289,7 @@ async function initFirebaseIfConfigured() {
 
       updateSyncStatusUI();
       renderPortal();
+      updateAlertBadge();
     });
 
     updateSyncStatusUI();
@@ -451,7 +489,6 @@ function closeSearchDropdown() {
 }
 
 function selectMedicine(medId) {
-  stopSpeaking();
   state.selectedMedId = medId;
   const med = getSelectedMed();
   $("medicineSearch").value = med.brandName;
@@ -461,11 +498,33 @@ function selectMedicine(medId) {
 }
 
 // ==================== RENDER: PILLAR 1 (UNDERSTAND IT) ====================
+const RELEASE_LABELS = {
+  IR: "IR • Immediate Release",
+  SR: "SR • Sustained Release",
+  XR: "XR • Extended Release",
+  DR: "DR • Delayed Release"
+};
+
+function applyReleaseBadge(el, releaseType) {
+  if (!el) return;
+  const rt = releaseType || "IR";
+  el.textContent = RELEASE_LABELS[rt] || rt;
+  el.className = `px-2.5 py-0.5 rounded-full text-xs font-bold ${
+    rt !== "IR" ? "badge-release-mr" : "badge-release-ir"
+  }`;
+}
+
 function renderMedicineInfo() {
   const med = getSelectedMed();
   $("medCategoryBadge").textContent = med.category;
   $("medBrandTitle").textContent = med.brandName;
   $("medSaltSubtitle").textContent = `Salt: ${med.salt}`;
+
+  applyReleaseBadge($("understandReleaseBadge"), med.releaseType);
+  $("safetyTierBanner").classList.toggle(
+    "hidden",
+    med.safetyTier !== "doctor_approval_required"
+  );
 
   const rxBadge = $("medRxBadge");
   if (med.rxRequired) {
@@ -497,84 +556,6 @@ function renderMedicineInfo() {
   $("lblHowToTake").textContent = isEn ? "How to take" : "എങ്ങനെ കഴിക്കണം";
   $("lblSideEffects").textContent = isEn ? "Common side effects" : "സാധാരണ പാർശ്വഫലങ്ങൾ";
   $("lblWarnings").textContent = isEn ? "Safety & Do-Not-Mix Warnings" : "സുരക്ഷാ മുന്നറിയിപ്പുകൾ";
-
-  $("voiceNotice").classList.add("hidden");
-}
-
-// ==================== WEB SPEECH API WITH MALAYALAM VOICE CHECK ====================
-function loadVoices() {
-  if (!("speechSynthesis" in window)) return;
-  state.voices = window.speechSynthesis.getVoices() || [];
-}
-
-function stopSpeaking() {
-  if ("speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
-  }
-  state.isSpeaking = false;
-  $("speakIcon").textContent = "🔊";
-  $("speakLabel").textContent = "Listen";
-}
-
-function toggleSpeak() {
-  if (!("speechSynthesis" in window)) {
-    showToast("Voice playback is not supported in this browser.");
-    return;
-  }
-
-  if (state.isSpeaking) {
-    stopSpeaking();
-    return;
-  }
-
-  loadVoices();
-  const med = getSelectedMed();
-  const copy = med[state.lang] || med.en;
-  const notice = $("voiceNotice");
-  notice.classList.add("hidden");
-
-  let selectedVoice = null;
-  if (state.lang === "ml") {
-    selectedVoice = state.voices.find(
-      (v) => v.lang && v.lang.toLowerCase().startsWith("ml")
-    );
-    if (!selectedVoice) {
-      const msg =
-        "No Malayalam voice is installed on this browser/device. Install a Malayalam TTS voice in your OS/browser settings or switch to English to listen.";
-      notice.textContent = msg;
-      notice.classList.remove("hidden");
-      showToast("Malayalam voice not available on this device.");
-      return;
-    }
-  } else {
-    selectedVoice =
-      state.voices.find((v) => v.lang === "en-IN") ||
-      state.voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("en"));
-  }
-
-  const text =
-    state.lang === "ml"
-      ? `${med.brandName}. ${copy.uses} ${copy.howToTake} മുന്നറിയിപ്പ്: ${copy.warnings}`
-      : `${med.brandName}. Uses: ${copy.uses} How to take: ${copy.howToTake} Warnings: ${copy.warnings}`;
-
-  const utter = new SpeechSynthesisUtterance(text);
-  utter.lang = state.lang === "ml" ? "ml-IN" : "en-IN";
-  if (selectedVoice) utter.voice = selectedVoice;
-  utter.rate = 0.95;
-
-  utter.onstart = () => {
-    state.isSpeaking = true;
-    $("speakIcon").textContent = "⏹";
-    $("speakLabel").textContent = "Stop";
-  };
-  utter.onend = () => stopSpeaking();
-  utter.onerror = () => {
-    stopSpeaking();
-    showToast("Voice playback could not start on this browser.");
-  };
-
-  window.speechSynthesis.cancel();
-  window.speechSynthesis.speak(utter);
 }
 
 // ==================== RENDER: PILLAR 2 (AFFORD IT — PER UNIT) ====================
@@ -582,7 +563,7 @@ function getEffectivePricing(med) {
   const ov = state.priceOverrides[med.id] || {};
   const brandPackSize = ov.brandPackSize ?? med.brandPackSize;
   const brandPackPrice = ov.brandPackPrice ?? med.brandPackPrice;
-  const genericPackSize = med.genericPackSize;
+  const genericPackSize = ov.genericPackSize ?? med.genericPackSize;
   const genericPackPrice = ov.genericPackPrice ?? med.genericPackPrice;
 
   const brandUnit =
@@ -599,8 +580,8 @@ function getEffectivePricing(med) {
     brandPackPrice,
     genericPackSize,
     genericPackPrice,
-    brandUnit,
-    genericUnit
+    brandUnit: Number.isFinite(brandUnit) ? brandUnit : null,
+    genericUnit: Number.isFinite(genericUnit) ? genericUnit : null
   };
 }
 
@@ -608,6 +589,7 @@ function renderPricing() {
   const med = getSelectedMed();
   const p = getEffectivePricing(med);
 
+  applyReleaseBadge($("affordReleaseBadge"), med.releaseType);
   $("priceUnitName").textContent = med.unitLabel;
   $("brandNameCompare").textContent = med.brandName;
   $("genericNameCompare").textContent = med.genericName;
@@ -615,22 +597,22 @@ function renderPricing() {
 
   // Brand display
   if (p.brandUnit !== null) {
-    $("brandPackMeta").textContent = `Pack of ${p.brandPackSize} (Verified)`;
+    $("brandPackMeta").textContent = `Pack of ${p.brandPackSize} (Est.)`;
     $("brandUnitPriceDisplay").textContent = `₹${p.brandUnit.toFixed(2)} / ${med.unitLabel}`;
-    $("brandPackPriceSub").textContent = `Pack MRP: ₹${Number(p.brandPackPrice).toFixed(2)} for ${p.brandPackSize}`;
+    $("brandPackPriceSub").textContent = `Est. MRP: ₹${Number(p.brandPackPrice).toFixed(2)} for ${p.brandPackSize}`;
   } else {
-    $("brandPackMeta").textContent = "Pack size: Pending verification";
-    $("brandUnitPriceDisplay").textContent = "Pending local MRP";
-    $("brandPackPriceSub").textContent = "Fill in verified strip size & MRP below to compare.";
+    $("brandPackMeta").textContent = "Pack size: Unavailable";
+    $("brandUnitPriceDisplay").textContent = "Price unavailable";
+    $("brandPackPriceSub").textContent = "Pharmacy staff can update MRP in Portal.";
   }
 
   // Generic display
   if (p.genericUnit !== null) {
     $("genericUnitPriceDisplay").textContent = `₹${p.genericUnit.toFixed(2)} / ${med.unitLabel}`;
-    $("genericPackPriceSub").textContent = `Pack MRP: ₹${Number(p.genericPackPrice).toFixed(2)} for ${p.genericPackSize} (confirm at store)`;
+    $("genericPackPriceSub").textContent = `Est. MRP: ₹${Number(p.genericPackPrice).toFixed(2)} for ${p.genericPackSize} (confirm at store)`;
   } else {
-    $("genericUnitPriceDisplay").textContent = "Pending PMBI MRP";
-    $("genericPackPriceSub").textContent = `Standard pack size: ${p.genericPackSize}. Enter verified Jan Aushadhi MRP below.`;
+    $("genericUnitPriceDisplay").textContent = "Price unavailable";
+    $("genericPackPriceSub").textContent = `Standard pack size: ${p.genericPackSize}.`;
   }
 
   // Savings badge hidden unless BOTH unit prices exist
@@ -644,10 +626,252 @@ function renderPricing() {
     badge.classList.add("hidden");
   }
 
-  // Sync form inputs
-  $("inputBrandPackSize").value = p.brandPackSize ?? "";
-  $("inputBrandPackPrice").value = p.brandPackPrice ?? "";
-  $("inputGenericPackPrice").value = p.genericPackPrice ?? "";
+  renderMonthlyToggleButton(med, p);
+  renderMonthlyTray();
+}
+
+// ==================== MONTHLY CHRONIC-CARE SAVINGS TRAY ====================
+function sanitizeMonthlyList(raw) {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set();
+  return raw.reduce((acc, item) => {
+    if (!item || typeof item !== "object") return acc;
+    if (!MEDICINES.some((m) => m.id === item.id) || seen.has(item.id)) return acc;
+    seen.add(item.id);
+    const qty = parseInt(item.qty, 10);
+    acc.push({ id: item.id, qty: Number.isFinite(qty) && qty >= 1 ? Math.min(qty, 360) : 30 });
+    return acc;
+  }, []);
+}
+
+function renderMonthlyToggleButton(med, pricing) {
+  const btn = $("btnMonthlyToggle");
+  if (!btn) return;
+  const isEn = state.lang === "en";
+  const hasValidPrices = pricing.brandUnit !== null && pricing.genericUnit !== null;
+  const inList = state.monthlyList.some((item) => item.id === med.id);
+
+  if (!hasValidPrices) {
+    btn.disabled = true;
+    btn.setAttribute("aria-pressed", "false");
+    btn.textContent = isEn ? "Price unavailable" : "വില ലഭ്യമല്ല (Price unavailable)";
+    btn.className = "w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-slate-200 text-slate-600 border border-slate-300 cursor-not-allowed flex items-center justify-center gap-2";
+    return;
+  }
+
+  btn.disabled = false;
+  btn.setAttribute("aria-pressed", String(inList));
+  if (inList) {
+    btn.textContent = isEn ? "✓ Added to Monthly List" : "✓ പ്രതിമാസ പട്ടികയിൽ ചേർത്തു";
+    btn.className = "w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-emerald-700 hover:bg-emerald-800 text-white border-2 border-emerald-700 transition flex items-center justify-center gap-2";
+  } else {
+    btn.textContent = isEn ? "+ Add to Monthly List" : "+ പ്രതിമാസ പട്ടികയിലേക്ക് ചേർക്കുക";
+    btn.className = "w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border-2 border-emerald-600 transition flex items-center justify-center gap-2";
+  }
+}
+
+function toggleSelectedInMonthlyList() {
+  const med = getSelectedMed();
+  const p = getEffectivePricing(med);
+  if (p.brandUnit === null || p.genericUnit === null) return;
+
+  const idx = state.monthlyList.findIndex((item) => item.id === med.id);
+  if (idx >= 0) {
+    state.monthlyList.splice(idx, 1);
+    showToast(`${med.brandName} removed from Monthly List.`);
+  } else {
+    state.monthlyList.push({ id: med.id, qty: 30 });
+    showToast(`${med.brandName} added to Monthly List (30/mo).`);
+  }
+  saveJson(STORAGE_KEYS.MONTHLY, state.monthlyList);
+  renderPricing();
+}
+
+function setMonthlyQty(medId, qty) {
+  const item = state.monthlyList.find((x) => x.id === medId);
+  if (!item) return;
+  const parsed = parseInt(qty, 10);
+  item.qty = Number.isFinite(parsed) ? Math.max(1, Math.min(360, parsed)) : 30;
+  saveJson(STORAGE_KEYS.MONTHLY, state.monthlyList);
+  renderMonthlyTray();
+}
+
+function removeFromMonthlyList(medId) {
+  state.monthlyList = state.monthlyList.filter((x) => x.id !== medId);
+  saveJson(STORAGE_KEYS.MONTHLY, state.monthlyList);
+  if (!state.monthlyList.length) closeMonthlyDrawer();
+  renderPricing();
+}
+
+function openMonthlyDrawer() {
+  if (!state.monthlyList.length) return;
+  state.lastFocusedEl = document.activeElement;
+  renderMonthlyTray();
+  $("monthlyTrayDrawer").classList.remove("hidden");
+  $("btnCloseMonthlyDrawer").focus();
+}
+
+function closeMonthlyDrawer() {
+  const drawer = $("monthlyTrayDrawer");
+  if (!drawer || drawer.classList.contains("hidden")) return;
+  drawer.classList.add("hidden");
+  if (state.lastFocusedEl && typeof state.lastFocusedEl.focus === "function") {
+    state.lastFocusedEl.focus();
+  }
+}
+
+function renderMonthlyTray() {
+  const bar = $("monthlyTrayBar");
+  if (!bar) return;
+  const showBar = state.monthlyList.length > 0 && state.activeTab === "patient";
+
+  if (!showBar) {
+    bar.classList.add("hidden");
+    document.body.classList.remove("has-monthly-bar");
+    return;
+  }
+
+  let totalBranded = 0;
+  let totalGeneric = 0;
+  const itemsHtml = [];
+  const waLines = ["MediBridge Monthly Chronic-Care Savings Estimate:"];
+
+  state.monthlyList.forEach((entry) => {
+    const med = MEDICINES.find((m) => m.id === entry.id);
+    if (!med) return;
+    const p = getEffectivePricing(med);
+    const hasPrices = p.brandUnit !== null && p.genericUnit !== null;
+    const mBrand = hasPrices ? p.brandUnit * entry.qty : 0;
+    const mGeneric = hasPrices ? p.genericUnit * entry.qty : 0;
+    const mSavings = Math.max(0, mBrand - mGeneric);
+    totalBranded += mBrand;
+    totalGeneric += mGeneric;
+
+    const presetBtns = [15, 30, 60]
+      .map((preset) => {
+        const active = entry.qty === preset;
+        return `<button type="button" data-action="monthly-preset" data-med-id="${escapeHtml(med.id)}" data-qty="${preset}"
+          class="px-2 py-1 rounded-lg text-[11px] font-bold border transition ${
+            active
+              ? "bg-teal-800 text-white border-teal-800"
+              : "bg-white text-slate-800 border-slate-300 hover:bg-slate-100"
+          }">${preset}</button>`;
+      })
+      .join("");
+
+    itemsHtml.push(`
+      <div class="p-3.5 rounded-xl bg-white border border-slate-300 space-y-2.5">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <h4 class="text-sm font-extrabold text-slate-900">${escapeHtml(med.brandName)}</h4>
+            <p class="text-xs text-slate-600 break-words">${escapeHtml(med.salt)}</p>
+          </div>
+          <button type="button" data-action="monthly-remove" data-med-id="${escapeHtml(med.id)}"
+            aria-label="Remove ${escapeHtml(med.brandName)} from monthly list"
+            class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-800 font-extrabold text-base flex items-center justify-center shrink-0">
+            ×
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" data-action="monthly-step" data-med-id="${escapeHtml(med.id)}" data-delta="-5" aria-label="Decrease monthly units for ${escapeHtml(med.brandName)}"
+              class="w-7 h-7 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-900 font-extrabold text-sm">−</button>
+            <span class="px-2 text-xs font-extrabold text-slate-900 min-w-[4.5rem] text-center">${entry.qty} / mo</span>
+            <button type="button" data-action="monthly-step" data-med-id="${escapeHtml(med.id)}" data-delta="5" aria-label="Increase monthly units for ${escapeHtml(med.brandName)}"
+              class="w-7 h-7 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-900 font-extrabold text-sm">+</button>
+            <span class="text-slate-300 mx-0.5">|</span>
+            ${presetBtns}
+          </div>
+          <div class="text-right">
+            ${
+              hasPrices
+                ? `<p class="text-xs font-extrabold text-emerald-800">Save ₹${mSavings.toFixed(2)}/mo</p>
+                   <p class="text-[11px] text-slate-600">₹${mBrand.toFixed(0)} → ₹${mGeneric.toFixed(0)}</p>`
+                : `<p class="text-xs font-bold text-slate-500">Price unavailable</p>`
+            }
+          </div>
+        </div>
+      </div>
+    `);
+
+    if (hasPrices) {
+      waLines.push(
+        `• ${med.brandName} (${med.salt}) — ${entry.qty} units/mo: Brand ₹${mBrand.toFixed(0)} vs Generic ₹${mGeneric.toFixed(0)} (Save ₹${mSavings.toFixed(0)}/mo)`
+      );
+    } else {
+      waLines.push(`• ${med.brandName} (${med.salt}) — ${entry.qty} units/mo`);
+    }
+  });
+
+  const totalSavings = Math.max(0, totalBranded - totalGeneric);
+  const yearlySavings = totalSavings * 12;
+  const isEn = state.lang === "en";
+
+  $("monthlyBarCount").textContent = isEn
+    ? `${state.monthlyList.length} ${state.monthlyList.length === 1 ? "Med" : "Meds"}`
+    : `${state.monthlyList.length} മരുന്ന്`;
+  $("monthlyBarMonthlySavings").textContent = `₹${Math.round(totalSavings).toLocaleString("en-IN")}`;
+  $("monthlyBarYearlySavings").textContent = `₹${Math.round(yearlySavings).toLocaleString("en-IN")}`;
+  $("btnMonthlyExpand").textContent = isEn ? "Expand / View List" : "പട്ടിക കാണുക";
+
+  $("monthlyDrawerItems").innerHTML = itemsHtml.join("");
+  $("monthlyTotalBranded").textContent = `₹${totalBranded.toFixed(2)}`;
+  $("monthlyTotalGeneric").textContent = `₹${totalGeneric.toFixed(2)}`;
+  $("monthlyTotalSavings").textContent = `₹${totalSavings.toFixed(2)}`;
+  $("monthlyYearlySavings").textContent = `₹${yearlySavings.toFixed(2)}`;
+
+  waLines.push(`Total Est. Monthly Savings: ₹${totalSavings.toFixed(0)}`);
+  waLines.push(`Total Est. Yearly Savings: ₹${yearlySavings.toFixed(0)}`);
+  $("monthlyWaLink").href = `https://wa.me/?text=${encodeURIComponent(waLines.join("\n"))}`;
+
+  bar.classList.remove("hidden");
+  document.body.classList.add("has-monthly-bar");
+}
+
+// ==================== SHOW DOCTOR / PHARMACIST VERIFICATION MODAL ====================
+function openDoctorVerifyModal() {
+  state.lastFocusedEl = document.activeElement;
+  const med = getSelectedMed();
+  const rt = med.releaseType || "IR";
+  const releaseText = RELEASE_LABELS[rt] || rt;
+  const isApprovalRequired = med.safetyTier === "doctor_approval_required";
+
+  $("dvBrandName").textContent = med.brandName;
+  $("dvSaltName").textContent = med.salt;
+
+  const dvRel = $("dvReleaseBadge");
+  dvRel.textContent = `Release: ${releaseText}`;
+  dvRel.className = `px-3 py-1 rounded-full text-xs font-extrabold ${
+    rt !== "IR" ? "badge-release-mr" : "badge-release-ir"
+  }`;
+
+  const dvSafety = $("dvSafetyBadge");
+  if (isApprovalRequired) {
+    dvSafety.textContent = "Doctor / Pharmacist Approval Required";
+    dvSafety.className = "px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-950 border border-amber-400";
+  } else {
+    dvSafety.textContent = "Standard Salt-Matched Generic";
+    dvSafety.className = "px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-950 border border-emerald-400";
+  }
+
+  const waMessage = [
+    "MediBridge Verification Request:",
+    `Prescribed Brand: ${med.brandName}`,
+    `Generic Salt & Strength: ${med.salt}`,
+    `Release Type: ${releaseText}`,
+    "Question: Can this prescription be safely filled with this salt-matched generic equivalent?"
+  ].join("\n");
+  $("doctorVerifyWaLink").href = `https://wa.me/?text=${encodeURIComponent(waMessage)}`;
+
+  $("doctorVerifyModal").classList.remove("hidden");
+  $("btnCloseDoctorModal").focus();
+}
+
+function closeDoctorVerifyModal() {
+  $("doctorVerifyModal").classList.add("hidden");
+  if (state.lastFocusedEl && typeof state.lastFocusedEl.focus === "function") {
+    state.lastFocusedEl.focus();
+  }
 }
 
 // ==================== RENDER: PILLAR 3 (FIND IT, RADAR, MAP) ====================
@@ -1003,6 +1227,30 @@ function renderPortal() {
   renderPortalDropdown();
   renderPortalStockGrid();
   renderPortalAlerts();
+  renderPortalPriceEditor();
+}
+
+function renderPortalPriceEditor() {
+  const select = $("portalPriceMedSelect");
+  if (!select) return;
+  const prev = select.value || state.selectedMedId;
+  select.innerHTML = MEDICINES.map(
+    (m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.brandName)} — ${escapeHtml(m.salt)}</option>`
+  ).join("");
+  if (MEDICINES.some((m) => m.id === prev)) select.value = prev;
+  syncPortalPriceInputs();
+}
+
+function syncPortalPriceInputs() {
+  const select = $("portalPriceMedSelect");
+  if (!select || !select.value) return;
+  const med = MEDICINES.find((m) => m.id === select.value);
+  if (!med) return;
+  const p = getEffectivePricing(med);
+  $("portalBrandPackSize").value = p.brandPackSize ?? "";
+  $("portalBrandPackPrice").value = p.brandPackPrice ?? "";
+  $("portalGenericPackSize").value = p.genericPackSize ?? "";
+  $("portalGenericPackPrice").value = p.genericPackPrice ?? "";
 }
 
 function renderPortalDropdown() {
@@ -1011,12 +1259,9 @@ function renderPortalDropdown() {
 
   const sorted = getSortedPharmacies();
   const lockedToAssigned = Boolean(state.authUser && state.assignedPharmacyId && isLiveFirebaseActive());
+  const targetId = lockedToAssigned ? resolveAssignedPharmacyId(state.assignedPharmacyId) : state.selectedPortalPharmacyId;
 
-  if (lockedToAssigned) {
-    state.selectedPortalPharmacyId = state.assignedPharmacyId;
-  }
-
-  const prevValue = state.selectedPortalPharmacyId;
+  // Populate options BEFORE setting selected value
   select.innerHTML = "";
 
   if (!lockedToAssigned) {
@@ -1027,7 +1272,7 @@ function renderPortalDropdown() {
   }
 
   sorted.forEach((p) => {
-    if (lockedToAssigned && p.id !== state.assignedPharmacyId) return;
+    if (lockedToAssigned && p.id !== targetId) return;
     const opt = document.createElement("option");
     opt.value = p.id;
     opt.textContent = `${p.name} (${p.distanceKm.toFixed(1)} km — ${p.town})`;
@@ -1036,8 +1281,9 @@ function renderPortalDropdown() {
 
   select.disabled = lockedToAssigned;
 
-  if (prevValue && [...select.options].some((o) => o.value === prevValue)) {
-    select.value = prevValue;
+  if (targetId && [...select.options].some((o) => o.value === targetId)) {
+    select.value = targetId;
+    state.selectedPortalPharmacyId = targetId;
   } else if (lockedToAssigned && select.options.length) {
     select.selectedIndex = 0;
     state.selectedPortalPharmacyId = select.value;
@@ -1387,41 +1633,93 @@ function bindEvents() {
     searchInput.focus();
   });
 
-  // Language & Speech
+  // Language toggle
   $("btnLangEn").addEventListener("click", () => {
-    stopSpeaking();
     state.lang = "en";
     renderMedicineInfo();
+    renderPricing();
   });
   $("btnLangMl").addEventListener("click", () => {
-    stopSpeaking();
     state.lang = "ml";
     renderMedicineInfo();
+    renderPricing();
   });
-  $("btnSpeak").addEventListener("click", toggleSpeak);
 
-  // Pricing Form
-  $("priceVerifyForm").addEventListener("submit", (e) => {
+  // Doctor / Pharmacist Verification Modal & Monthly Savings Tray
+  $("btnShowDoctor").addEventListener("click", openDoctorVerifyModal);
+  $("btnCloseDoctorModal").addEventListener("click", closeDoctorVerifyModal);
+  $("btnCloseDoctorModalFooter").addEventListener("click", closeDoctorVerifyModal);
+
+  $("btnMonthlyToggle").addEventListener("click", toggleSelectedInMonthlyList);
+  $("btnMonthlyExpand").addEventListener("click", openMonthlyDrawer);
+  $("btnCloseMonthlyDrawer").addEventListener("click", closeMonthlyDrawer);
+  $("btnCloseMonthlyDrawerFooter").addEventListener("click", closeMonthlyDrawer);
+
+  $("monthlyDrawerItems").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-action]");
+    if (!btn) return;
+    const action = btn.dataset.action;
+    const medId = btn.dataset.medId;
+    if (action === "monthly-preset") {
+      setMonthlyQty(medId, parseInt(btn.dataset.qty, 10));
+    } else if (action === "monthly-step") {
+      const item = state.monthlyList.find((x) => x.id === medId);
+      if (item) setMonthlyQty(medId, item.qty + parseInt(btn.dataset.delta, 10));
+    } else if (action === "monthly-remove") {
+      removeFromMonthlyList(medId);
+    }
+  });
+
+  // Portal Pricing Form (only visible inside unlocked Pharmacy Portal)
+  $("portalPriceMedSelect").addEventListener("change", syncPortalPriceInputs);
+  $("portalPriceForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const med = getSelectedMed();
-    const bSize = parseFloat($("inputBrandPackSize").value);
-    const bPrice = parseFloat($("inputBrandPackPrice").value);
-    const gPrice = parseFloat($("inputGenericPackPrice").value);
+    if (!isPortalUnlocked()) {
+      showToast("Sign in to the Pharmacy Portal to edit prices.");
+      return;
+    }
+    const medId = $("portalPriceMedSelect").value;
+    const bSize = parseFloat($("portalBrandPackSize").value);
+    const bPrice = parseFloat($("portalBrandPackPrice").value);
+    const gSize = parseFloat($("portalGenericPackSize").value);
+    const gPrice = parseFloat($("portalGenericPackPrice").value);
 
-    state.priceOverrides[med.id] = {
+    const updated = {
       brandPackSize: Number.isFinite(bSize) && bSize > 0 ? bSize : null,
       brandPackPrice: Number.isFinite(bPrice) && bPrice > 0 ? bPrice : null,
+      genericPackSize: Number.isFinite(gSize) && gSize > 0 ? gSize : null,
       genericPackPrice: Number.isFinite(gPrice) && gPrice > 0 ? gPrice : null
     };
+    state.priceOverrides[medId] = updated;
     saveJson(STORAGE_KEYS.PRICES, state.priceOverrides);
     renderPricing();
+
+    if (isLiveFirebaseActive() && state.authUser && state.fbDb && state.fbModules) {
+      try {
+        const { fsMod } = state.fbModules;
+        await fsMod.setDoc(
+          fsMod.doc(state.fbDb, "medicinePrices", medId),
+          {
+            ...updated,
+            updatedAt: fsMod.serverTimestamp(),
+            updatedBy: state.authUser.uid
+          },
+          { merge: true }
+        );
+        showToast("Verified prices synced to Firestore.");
+        return;
+      } catch {
+        // Fallback notice below
+      }
+    }
     showToast("Verified prices saved in this browser.");
   });
 
   $("btnResetPrices").addEventListener("click", () => {
-    const med = getSelectedMed();
-    delete state.priceOverrides[med.id];
+    const medId = $("portalPriceMedSelect").value || state.selectedMedId;
+    delete state.priceOverrides[medId];
     saveJson(STORAGE_KEYS.PRICES, state.priceOverrides);
+    syncPortalPriceInputs();
     renderPricing();
     showToast("Price overrides reset for this medicine.");
   });
@@ -1583,6 +1881,10 @@ function bindEvents() {
       closeFulfillModal();
     } else if (!$("alertModal").classList.contains("hidden")) {
       closeAlertModal();
+    } else if (!$("doctorVerifyModal").classList.contains("hidden")) {
+      closeDoctorVerifyModal();
+    } else if (!$("monthlyTrayDrawer").classList.contains("hidden")) {
+      closeMonthlyDrawer();
     }
   });
 
@@ -1620,6 +1922,9 @@ function bindEvents() {
     } else if (e.key === STORAGE_KEYS.PRICES) {
       state.priceOverrides = loadJson(STORAGE_KEYS.PRICES, {});
       renderPricing();
+    } else if (e.key === STORAGE_KEYS.MONTHLY) {
+      state.monthlyList = sanitizeMonthlyList(loadJson(STORAGE_KEYS.MONTHLY, []));
+      renderPricing();
     }
   });
 }
@@ -1640,8 +1945,10 @@ function switchTab(tab) {
     : "px-3.5 py-1.5 rounded-md text-xs font-bold text-teal-100 hover:text-white transition flex items-center gap-1.5";
 
   if (!isPatient) {
+    closeMonthlyDrawer();
     renderPortal();
   }
+  renderMonthlyTray();
 }
 
 function applyLargeText(enabled) {
@@ -1674,11 +1981,7 @@ function registerServiceWorker() {
 
 // ==================== BOOTSTRAP ====================
 function init() {
-  loadVoices();
-  if ("speechSynthesis" in window) {
-    window.speechSynthesis.onvoiceschanged = loadVoices;
-  }
-
+  state.monthlyList = sanitizeMonthlyList(loadJson(STORAGE_KEYS.MONTHLY, []));
   bindEvents();
   $("medicineSearch").value = getSelectedMed().brandName;
   $("btnClearSearch").classList.remove("hidden");

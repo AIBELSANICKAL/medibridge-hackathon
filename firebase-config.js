@@ -2,12 +2,12 @@
 // Replace placeholder values with your Firebase Web App credentials from:
 // Firebase Console -> Project Settings -> Your apps -> Web app
 export const FIREBASE_CONFIG = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyCvYhTs8quzErRBwVIzdHPweFAQbzzLV-M",
+  authDomain: "medibridge-kottayam.firebaseapp.com",
+  projectId: "medibridge-kottayam",
+  storageBucket: "medibridge-kottayam.firebasestorage.app",
+  messagingSenderId: "122791867233",
+  appId: "1:122791867233:web:ca55fb082e63f0f0960b20"
 };
 
 export function isFirebaseConfigured() {
